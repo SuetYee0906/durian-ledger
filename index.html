@@ -217,7 +217,7 @@ function App(){
   };
 
   const loginAs = r => {
-    const t = r==="员工" ? (tab==="price"||tab==="punch" ? tab : "punch") : "weigh";
+    const t = r==="员工" ? "calc" : "weigh";
     setSession({role:r,ts:Date.now()});
     setTab(t); setMask(false);
     showToast("欢迎，"+r);
@@ -229,7 +229,7 @@ function App(){
     if(!st) return;
     if(loginEmpPin===st.pin){
       setSession({role:"员工",staffId:st.id,ts:Date.now()});
-      setTab("punch"); setLoginEmp(null); setLoginEmpPin(""); setLoginEmpErr(false);
+      setTab("calc"); setLoginEmp(null); setLoginEmpPin(""); setLoginEmpErr(false);
       showToast("欢迎，"+st.name);
     } else setLoginEmpErr(true);
   };
