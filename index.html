@@ -105,6 +105,7 @@ function App(){
   const [expType,setExpType] = useState("生意开销");
   const [expAmt,setExpAmt] = useState("");
   const [expCat,setExpCat] = useState("Wifi");
+  const [expOther,setExpOther] = useState("");
   const [expNote,setExpNote] = useState("");
   const [expWho,setExpWho] = useState("老板");
 
@@ -183,8 +184,8 @@ function App(){
   const saveExpense = () => {
     const v = evalExpr(expAmt);
     if(!v || v<=0){ showToast("请输入金额或加法算式"); return; }
-    setExpenses(e=>[{id:uid(),date:todayStr(),type:expType,cat:expCat,amt:v,who:expWho,note:expNote,photo:null},...e]);
-    setExpAmt(""); setExpNote("");
+    setExpenses(e=>[{id:uid(),date:todayStr(),type:expType,cat:expCat==="Other"?(expOther.trim()||"Other"):expCat,amt:v,who:expWho,note:expNote,photo:null},...e]);
+    setExpAmt(""); setExpNote(""); setExpOther("");
     showToast(`已记录${expType} RM${fmt(v)}`);
   };
 
@@ -262,9 +263,43 @@ function App(){
           </div>
           <button onClick={()=>copyText(waText)} className="w-full py-3 rounded-2xl bg-[#8AAE3F] text-white font-bold">📋 复制 WhatsApp 文字</button>
           <button onClick={()=>{ window.open("https://wa.me/?text="+encodeURIComponent(waText),"_blank"); }} className="w-full mt-2 py-3 rounded-2xl bg-[#25D366] text-white font-bold">📲 直接发 WhatsApp</button>
+          <button onClick={()=>printReceipt(doc,st,mask)} className="w-full mt-2 py-3 rounded-2xl bg-[#5B8DEF] text-white font-bold">🧾 生成 Receipt（打印/存PDF）</button>
         </div>
       </div>
     );
+  };
+
+  const printReceipt = (doc, status, masked) => {
+    const w = window.open("", "_blank", "width=420,height=640");
+    if(!w){ showToast("弹窗被拦截，请允许弹窗"); return; }
+    const rows = doc.items.map(i=>`<tr><td>${i.variety} · ${i.grade}</td><td class="r">${i.kg} kg × RM${i.price}</td><td class="r">RM${fmt(i.kg*i.price)}</td></tr>`).join("");
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt ${doc.id}</title>
+      <style>
+        body{font-family:system-ui,-apple-system,sans-serif;max-width:380px;margin:0 auto;padding:24px;color:#3a2f1a;}
+        h1{font-size:20px;margin:0 0 2px;} .sub{color:#8a7a55;font-size:12px;}
+        .head{text-align:center;border-bottom:2px dashed #d9c9a3;padding-bottom:12px;margin-bottom:14px;}
+        table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;}
+        th{text-align:left;border-bottom:1px solid #d9c9a3;padding:6px 4px;font-size:12px;color:#8a7a55;}
+        td{padding:7px 4px;border-bottom:1px solid #f0e8d4;} .r{text-align:right;}
+        .total{display:flex;justify-content:space-between;font-size:18px;font-weight:bold;background:#FAF4E4;padding:12px;border-radius:10px;margin-top:10px;}
+        .status{display:inline-block;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:bold;margin-top:14px;}
+        .paid{background:#B5EAD7;color:#2E7D5B;} .unpaid{background:#FFB5A7;color:#B03A2E;} .hold{background:#FFD6A5;color:#B06A1B;}
+        .note{font-size:12px;color:#8a7a55;margin-top:10px;}
+        @media print{ .noprint{display:none;} }
+      </style></head><body>
+      <div class="head"><h1>🍈 小榴莲记账 · 收果单据</h1><div class="sub">Durian Purchase Receipt</div></div>
+      <div class="sub">单号 ${doc.id.toUpperCase()}</div>
+      <div class="sub">日期 ${doc.date}</div>
+      <h2 style="font-size:16px;margin:8px 0 0;">园主 / Orchard: ${masked ? doc.owner.slice(0,1)+"••" : doc.owner}</h2>
+      <table><tr><th>品种·等级</th><th>称重</th><th style="text-align:right">金额</th></tr>${rows}</table>
+      <div class="total"><span>总重 ${fmt(doc.totalKg)} kg</span><span>RM ${fmt(doc.totalRM)}</span></div>
+      <div style="text-align:center"><span class="status ${status==="已付"?"paid":status==="暂缓"?"hold":"unpaid"}">${status}</span></div>
+      ${doc.note?`<div class="note">备注: ${doc.note}</div>`:""}
+      <div class="note" style="text-align:center;margin-top:20px;">— 由 小榴莲记账 生成 · durian-ledger —</div>
+      <div class="noprint" style="text-align:center;margin-top:16px;"><button onclick="window.print()" style="padding:12px 28px;font-size:15px;border-radius:12px;border:none;background:#D96C3F;color:#fff;font-weight:bold;">🖨️ 打印 / 存成 PDF</button></div>
+      </body></html>`);
+    w.document.close();
+    setTimeout(()=>{ try{ w.print(); }catch(e){} }, 400);
   };
 
   const ChopModal = ({sale,onClose}) => {
@@ -508,11 +543,14 @@ function App(){
           </div>
           <input value={expAmt} onChange={e=>setExpAmt(e.target.value)} placeholder={"金额，可直接打加法算式：241 + 298.48"} className="w-full border border-[#EDE3CC] rounded-xl px-3 py-2 mb-1 text-sm bg-[#FAF4E4] tnum"/>
           {expAmt && /\+/.test(expAmt) && evalExpr(expAmt)>0 && <div className="text-xs text-[#8AAE3F] mb-2 tnum">= RM{fmt(evalExpr(expAmt))}</div>}
-          <div className="grid grid-cols-4 gap-1.5 mb-2">
-            {["Wifi","Air水费","Phone","NSK","CCTV","员工","油费","Cendol/家用"].map(c=>(
+          <div className="grid grid-cols-3 gap-1.5 mb-2">
+            {["Wifi","Air水费","Phone","NSK","CCTV","员工","油费","Cendol/家用","Other"].map(c=>(
               <button key={c} onClick={()=>setExpCat(c)} className={"py-1.5 rounded-xl text-xs font-bold "+(expCat===c?"bg-[#8AAE3F] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{c}</button>
             ))}
           </div>
+          {expCat==="Other" && (
+            <input value={expOther} onChange={e=>setExpOther(e.target.value)} placeholder="自己填分类名（如：修理、包装、客栈…）" className="w-full border border-[#EDE3CC] rounded-xl px-3 py-2 mb-2 text-sm bg-[#FAF4E4]"/>
+          )}
           <div className="flex gap-2 mb-2">
             <select value={expWho} onChange={e=>setExpWho(e.target.value)} className="border border-[#EDE3CC] rounded-xl px-2 py-2 text-sm bg-[#FAF4E4]">
               {["老板","老板娘","Manager"].map(w=><option key={w}>{w}</option>)}
@@ -534,7 +572,7 @@ function App(){
             <div className="space-y-2">
               {items.map(e=>(
                 <div key={e.id} className="flex items-stretch gap-2">
-                  <div className={"w-1.5 rounded-full "+macaro[["Wifi","Air水费","Phone","NSK","CCTV","员工","油费","Cendol/家用"].indexOf(e.cat)%8]}></div>
+                  <div className={"w-1.5 rounded-full "+macaro[(e.cat.length*7+e.cat.charCodeAt(0))%8]}></div>
                   <div className="flex-1 flex items-center justify-between bg-[#FAF4E4] rounded-xl px-3 py-2">
                     <div>
                       <div className="text-sm font-bold text-[#5B4E32]">{e.cat}</div>
