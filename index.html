@@ -190,6 +190,10 @@ function App(){
       showToast("欢迎，"+st.name);
     } else setLoginEmpErr(true);
   };
+  const confirmPin = () => {
+    if(pinInput===ROLE_PIN[pinTarget]){ loginAs(pinTarget); setPinTarget(null); }
+    else setPinErr(true);
+  };
 
   const selectOwner = o => {
     if(o!==ownerSel && billItems.length>0){ setBillItems([]); showToast("已切换园主，旧明细已清空"); }
@@ -1147,11 +1151,6 @@ function App(){
       </div>
     );
   }
-
-  const confirmPin = () => {
-    if(pinInput===ROLE_PIN[pinTarget]){ loginAs(pinTarget); setPinTarget(null); }
-    else setPinErr(true);
-  };
 
   return (
     <div className="max-w-[440px] mx-auto min-h-screen bg-[#FAF4E4] pb-28">
