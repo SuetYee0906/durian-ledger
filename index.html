@@ -223,9 +223,12 @@ function App(){
     </div>
   );
 
-  const DocModal = ({doc,onClose,editable}) => {
-    const [st,setSt] = useState(doc.status);
-    const [ph,setPh] = useState(doc.photo||null);
+  const DocModal = ({doc,onClose}) => {
+    const st = doc.status;
+    const setSt = s => setPurchases(ps=>ps.map(p=>p.id===doc.id?{...p,status:s}:p));
+    const [ph,setPh] = useState(null);
+    const photo = doc.photo||ph;
+    const pickPhoto = f => { if(f){ const r=new FileReader(); r.onload=ev=>{setPh(ev.target.result); setPurchases(ps=>ps.map(p=>p.id===doc.id?{...p,photo:ev.target.result}:p));}; r.readAsDataURL(f); } };
     const waText = `🥜 小榴莲记账 收果单据\n园主: ${doc.owner}\n日期: ${doc.date}\n` +
       doc.items.map(i=>`${i.variety} ${i.grade}: ${i.kg}kg × RM${i.price} = RM${fmt(i.kg*i.price)}`).join("\n") +
       `\n总重: ${fmt(doc.totalKg)}kg\n总额: RM${fmt(doc.totalRM)}\n状态: ${st}`;
@@ -252,14 +255,14 @@ function App(){
           {doc.note && <div className="text-sm text-[#8A7A55] mb-2">备注: {doc.note}</div>}
           <div className="flex gap-2 mb-3">
             {["未付","暂缓","已付"].map(s=>(
-              <button key={s} onClick={()=>{setSt(s); if(editable){setPurchases(ps=>ps.map(p=>p.id===doc.id?{...p,status:s}:p));}}}
+              <button key={s} onClick={()=>setSt(s)}
                 className={"flex-1 py-2 rounded-xl text-sm font-bold "+(st===s?(s==="已付"?"bg-[#B5EAD7] text-[#2E7D5B]":s==="暂缓"?"bg-[#FFD6A5] text-[#B06A1B]":"bg-[#FFB5A7] text-[#B03A2E]"):"bg-[#F3EBD8] text-[#8A7A55]")}>{s}</button>
             ))}
           </div>
           <div className="mb-3">
             <label className="block text-sm text-[#8A7A55] mb-1">DuitNow 转账截图（打码时模糊保护）</label>
-            <input type="file" accept="image/*" className="text-xs" onChange={e=>{ if(e.target.files[0]){ const r=new FileReader(); r.onload=ev=>{setPh(ev.target.result); if(editable) setPurchases(ps=>ps.map(p=>p.id===doc.id?{...p,photo:ev.target.result}:p));}; r.readAsDataURL(e.target.files[0]); } }}/>
-            {ph && <img src={ph} className={"mt-2 rounded-xl max-h-40 object-cover border border-[#EDE3CC] "+(mask?"blur-md":"")}/>}
+            <input type="file" accept="image/*" className="text-xs" onChange={e=>pickPhoto(e.target.files[0])}/>
+            {photo && <img src={photo} className={"mt-2 rounded-xl max-h-40 object-cover border border-[#EDE3CC] "+(mask?"blur-md":"")}/>}
           </div>
           <button onClick={()=>copyText(waText)} className="w-full py-3 rounded-2xl bg-[#8AAE3F] text-white font-bold">📋 复制 WhatsApp 文字</button>
           <button onClick={()=>{ window.open("https://wa.me/?text="+encodeURIComponent(waText),"_blank"); }} className="w-full mt-2 py-3 rounded-2xl bg-[#25D366] text-white font-bold">📲 直接发 WhatsApp</button>
@@ -761,8 +764,8 @@ function App(){
         {tab==="expense" && <ExpensePage/>}
         {tab==="ledger" && <LedgerPage/>}
       </div>
-      {docModal && <DocModal doc={docModal} onClose={()=>setDocModal(null)} editable={true}/>}
-      {docView && <DocModal doc={docView} onClose={()=>setDocView(null)} editable={true}/>}
+      {docModal && <DocModal doc={purchases.find(p=>p.id===docModal.id)||docModal} onClose={()=>setDocModal(null)}/>}
+      {docView && <DocModal doc={purchases.find(p=>p.id===docView.id)||docView} onClose={()=>setDocView(null)}/>}
       {chopModal && <ChopModal sale={chopModal} onClose={()=>setChopModal(null)}/>}
       {toast && <div className="fixed bottom-24 left-1/2 -translate-x-1/2 bg-[#5B4E32] text-white text-sm px-4 py-2 rounded-full shadow-lg z-50 pop">{toast}</div>}
       <div className="fixed bottom-3 left-0 right-0 z-40 flex justify-center pointer-events-none">
