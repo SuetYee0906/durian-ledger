@@ -231,6 +231,7 @@ function App(){
 
   /* ---------- 考勤 / OT / 薪资 ---------- */
   const nowTime = () => { const d=new Date(); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+  const todayDate = todayStr();
   const getPosition = () => new Promise(res=>{
     if(!navigator.geolocation){ res(null); return; }
     navigator.geolocation.getCurrentPosition(
