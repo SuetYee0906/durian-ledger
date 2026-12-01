@@ -945,15 +945,35 @@ function App(){
             <div className="font-extrabold text-[#3A2D24] text-lg">{self.name} · {self.job}</div>
             <div className="text-xs text-[#A79B7B] tnum mb-3">今日 {todayDate}</div>
             {(()=>{ const rec=recFor(self.id,todayDate); return (
-              <div className="grid grid-cols-2 gap-2 mb-4">
-                <div className="rounded-xl bg-[#E4F3EA] p-3"><div className="text-[10px] text-[#2E7D5B]">上班时间</div><div className="text-2xl font-extrabold tnum text-[#2E7D5B]">{rec&&rec.in?rec.in:"--:--"}</div></div>
-                <div className="rounded-xl bg-[#F7E8D2] p-3"><div className="text-[10px] text-[#9C6414]">下班时间</div><div className="text-2xl font-extrabold tnum text-[#9C6414]">{rec&&rec.out?rec.out:"--:--"}</div></div>
+              <div>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="rounded-xl bg-[#E4F3EA] p-3"><div className="text-[10px] text-[#2E7D5B]">上班时间</div><div className="text-2xl font-extrabold tnum text-[#2E7D5B]">{rec&&rec.in?rec.in:"--:--"}</div></div>
+                  <div className="rounded-xl bg-[#F7E8D2] p-3"><div className="text-[10px] text-[#9C6414]">下班时间</div><div className="text-2xl font-extrabold tnum text-[#9C6414]">{rec&&rec.out?rec.out:"--:--"}</div></div>
+                </div>
+                {rec && rec.dist!=null && (
+                  <div className={"text-[11px] tnum mb-3 "+(rec.dist>300?"text-[#A33B30] font-bold":"text-[#2E7D5B]")}>
+                    {rec.dist==null?"今日无定位记录":rec.dist>300?"⚠ 今日打卡距档口 "+rec.dist+"m":"今日打卡距档口 "+rec.dist+"m"}
+                  </div>
+                )}
               </div>
             );})()}
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={()=>punch(self.id,"in")} className="h-[46px] rounded-2xl bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32] font-bold text-sm">上班打卡</button>
-              <button onClick={()=>punch(self.id,"out")} className="h-[46px] rounded-2xl bg-[#3A2D24] text-white font-bold text-sm">下班打卡</button>
+              <button onClick={()=>punch(self.id,"in")} className={"h-[46px] rounded-2xl font-bold text-sm "+((recFor(self.id,todayDate)||{}).in?"bg-[#FAF4E4] border border-[#EDE3CC] text-[#A79B7B]":"bg-[#4C7A3F] text-white")}>{(recFor(self.id,todayDate)||{}).in?"已打卡上班":"上班打卡"}</button>
+              <button onClick={()=>punch(self.id,"out")} className={"h-[46px] rounded-2xl font-bold text-sm "+((recFor(self.id,todayDate)||{}).out?"bg-[#FAF4E4] border border-[#EDE3CC] text-[#A79B7B]":"bg-[#3A2D24] text-white")}>{(recFor(self.id,todayDate)||{}).out?"已打卡下班":"下班打卡"}</button>
             </div>
+          </SectionCard>
+          <SectionCard className="p-4">
+            <div className="text-[11px] font-bold text-[#A79B7B] tracking-wide mb-2">我的打卡记录 · {monthFilter}</div>
+            {monthAttend(self.id).length===0 ? <div className="text-xs text-[#B0A47E]">本月暂无出勤</div> : monthAttend(self.id).slice().reverse().map(a=>(
+              <div key={a.id} className="flex items-center justify-between py-2 text-xs border-b border-dashed border-[#F0E8D4] last:border-0">
+                <span className="tnum font-bold text-[#5B4E32]">{a.date}</span>
+                <span className="tnum text-[#8A7A55]">{a.in} → {a.out||"在岗"}</span>
+                <span className="tnum text-[#9C6414]">{a.ot?("OT "+a.ot+"h"):"-"}</span>
+                <span className={"text-[10px] tnum "+(a.dist==null?"text-[#B0A47E]":a.dist>300?"text-[#A33B30] font-bold":"text-[#2E7D5B]")}>
+                  {a.dist==null?"无定位":a.dist>300?"⚠"+a.dist+"m":a.dist+"m"}
+                </span>
+              </div>
+            ))}
           </SectionCard>
           {(()=>{ const c=calcSalary(self); const paid=paidMonth(self.id); return (
             <SectionCard className="p-4">
