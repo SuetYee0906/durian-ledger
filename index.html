@@ -209,7 +209,7 @@ function App(){
   useEffect(()=>{ saveStore({owners,prices,gradePrices,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session}); },[owners,prices,gradePrices,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session]);
   const canSee = t => {
     if(!role) return false;
-    if(role==="员工") return t==="price"||t==="punch";
+    if(role==="员工") return t==="price"||t==="punch"||t==="calc";
     if(role==="Manager") return t!=="expense";
     return true;
   };
@@ -608,7 +608,7 @@ function App(){
                 <div className="text-2xl font-extrabold text-[#3A2D24] mt-1 tnum">
                   {editPriceKey===k ? (
                     <input autoFocus value={editPriceVal} onChange={e=>setEditPriceVal(e.target.value)}
-                      onBlur={()=>{const v=parseFloat(editPriceVal); if(v>0) setPrices(p=>({...p,[k]:v})); setEditPriceKey(null);}}
+                      onBlur={()=>{const v=parseFloat(editPriceVal); if(v>0){setPrices(p=>({...p,[k]:v})); setNotice({msg:"今日卖价已更新，以新价为准",ts:Date.now(),by:role,prices:null});} setEditPriceKey(null);}}
                       onKeyDown={e=>{if(e.key==="Enter")e.target.blur();}}
                       className="w-16 text-center rounded-lg border border-[#5B4E32]/30 text-lg"/>
                   ) : <span>RM{prices[k]}</span>}
@@ -921,6 +921,68 @@ function App(){
   };
 
   /* ---------- 打卡 / 薪资页 ---------- */
+  /* ---------- 员工卖货计算器页 ---------- */
+  const CalcPage = () => {
+    const total = calcLines.reduce((s,l)=>s+l.amt,0);
+    return (
+      <div className="space-y-3">
+        <div className="bg-[#FFFDF8] rounded-[24px] border border-[#EDE3CC] p-4 soft">
+          <div className="flex items-center gap-2 mb-1"><Ic.copy className="w-4 h-4 text-[#C05A2E]"/><span className="text-sm font-bold text-[#3A2D24]">卖货计算器</span></div>
+          <div className="text-[11px] text-[#A79B7B]">用对外卖价帮顾客算单，提交后老板在流水里看到（标注记录人）</div>
+        </div>
+            <SectionCard className="p-4">
+              <div className="text-[11px] font-bold text-[#A79B7B] tracking-wide mb-2">卖货计算器 · 对外卖价帮顾客算单</div>
+              <div className="flex gap-1.5 overflow-x-auto noscroll whitespace-nowrap pb-2 mb-2">
+                {[["BT","黑刺"],["MSW","猫山王"],["D24","D24"],["IOI","IOI"],["RED","红虾"]].map(([v,n])=>(
+                  <button key={v} onClick={()=>setCalcVar(v)} className={"shrink-0 px-3 h-[36px] rounded-full text-xs font-bold "+(calcVar===v?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{v} {n}</button>
+                ))}
+              </div>
+              <div className="flex gap-1.5 mb-2">
+                {["A","B","C","2C","3C","F"].map(g=>(
+                  <button key={g} onClick={()=>setCalcGrade(g)} className={"flex-1 h-[36px] rounded-full text-xs font-bold "+(calcGrade===g?"bg-[#C05A2E] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{g}</button>
+                ))}
+              </div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-[#8A7A55]">对外卖价 <b className="tnum text-[#C05A2E]">RM{sellPriceOrFallback(calcVar,calcGrade)}</b>/kg</span>
+                <span className="tnum text-lg font-extrabold text-[#C05A2E]">{calcKg||"0"}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5 mb-2">
+                {["1","2","3","4","5","6","7","8","9",".","0","删"].map(k=>(
+                  <button key={k} onClick={()=>{ if(k==="删") setCalcKg(s=>s.slice(0,-1)); else if(k==="."&&calcKg.includes(".")) return; else setCalcKg(s=>(s+k).replace(/^\./,"0.")); }}
+                    className="py-2.5 rounded-xl bg-[#FAF4E4] border border-[#EDE3CC] text-lg font-bold text-[#3A2D24] active:bg-[#EDE3CC]">{k}</button>
+                ))}
+              </div>
+              <div className="flex gap-2 mb-2">
+                <button onClick={()=>{ const kg=parseFloat(calcKg); if(!kg||kg<=0){showToast("请输入重量");return;} const p=sellPriceOrFallback(calcVar,calcGrade); setCalcLines(ls=>[...ls,{variety:calcVar,grade:calcGrade,kg,price:p,amt:Math.round(kg*p*100)/100}]); setCalcKg(""); }} className="flex-1 h-[42px] rounded-xl bg-[#4C7A3F] text-white text-sm font-bold">+ 加入</button>
+                <button onClick={()=>setCalcLines([])} className="w-[42px] h-[42px] rounded-xl bg-[#F3EBD8] text-[#8A7A55] font-bold">C</button>
+              </div>
+              {calcLines.length>0 && (
+                <div className="border-t border-b border-dashed border-[#DFD4BC] py-2 mb-2">
+                  {calcLines.map((l,i)=>(
+                    <div key={i} className="flex justify-between text-xs py-1 tnum">
+                      <span className="font-bold text-[#3A2D24]">{l.variety}·{l.grade} {l.kg}kg × {l.price}</span>
+                      <span className="text-[#C05A2E] font-bold">RM{fmt(l.amt)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="flex justify-between items-end mb-3">
+                <span className="text-xs text-[#8A7A55]">合计</span>
+                <span className="text-2xl font-extrabold tnum text-[#C05A2E]">RM{fmt(total)}</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 mb-2">
+                {[["散客·无Chop","散客 · 无Chop"],["带客·要Chop","带客 · 要Chop"]].map(([v,l])=>(
+                  <button key={v} onClick={()=>setCalcChop(v)} className={"h-[40px] rounded-xl text-xs font-bold border "+(calcChop===v?(v==="散客·无Chop"?"bg-[#E3E8F5] border-[#A9B7DC] text-[#3E5490]":"bg-[#F9E3E7] border-[#E9A8B8] text-[#A33B30]"):"border-[#EDE3CC] bg-[#FAF4E4] text-[#8A7A55]")}>{l}</button>
+                ))}
+              </div>
+              {!calcChop && <div className="text-[10px] text-[#A33B30] mb-2">提交前必须选：散客 或 带客</div>}
+              <input value={calcNote} onChange={e=>setCalcNote(e.target.value)} placeholder="备注（如：游客团 8 人）" className="w-full h-[40px] border border-[#EDE3CC] rounded-xl px-3 mb-2 text-xs bg-[#FAF4E4]"/>
+              <button onClick={staffSubmitSale} className="w-full h-[46px] rounded-2xl bg-[#C05A2E] text-white font-bold text-sm">提交卖出给老板</button>
+            </SectionCard>
+      </div>
+    );
+  };
+
   const PunchPage = () => {
     const isStaff = role==="员工";
     const canPay = role==="老板"||role==="老板娘";
@@ -1066,57 +1128,6 @@ function App(){
               {paid && <div className="mt-3 rounded-xl bg-[#E4F3EA] text-[#2E7D5B] text-xs font-bold flex items-center justify-center gap-1.5 py-3"><Ic.check className="w-3.5 h-3.5"/>本月工资单已发放（{monthFilter}）</div>}
             </SectionCard>
           );})()}
-          {(()=>{ const total = calcLines.reduce((s,l)=>s+l.amt,0); return (
-            <SectionCard className="p-4">
-              <div className="text-[11px] font-bold text-[#A79B7B] tracking-wide mb-2">卖货计算器 · 对外卖价帮顾客算单</div>
-              <div className="flex gap-1.5 overflow-x-auto noscroll whitespace-nowrap pb-2 mb-2">
-                {[["BT","黑刺"],["MSW","猫山王"],["D24","D24"],["IOI","IOI"],["RED","红虾"]].map(([v,n])=>(
-                  <button key={v} onClick={()=>setCalcVar(v)} className={"shrink-0 px-3 h-[36px] rounded-full text-xs font-bold "+(calcVar===v?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{v} {n}</button>
-                ))}
-              </div>
-              <div className="flex gap-1.5 mb-2">
-                {["A","B","C","2C","3C","F"].map(g=>(
-                  <button key={g} onClick={()=>setCalcGrade(g)} className={"flex-1 h-[36px] rounded-full text-xs font-bold "+(calcGrade===g?"bg-[#C05A2E] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{g}</button>
-                ))}
-              </div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs text-[#8A7A55]">对外卖价 <b className="tnum text-[#C05A2E]">RM{sellPriceOrFallback(calcVar,calcGrade)}</b>/kg</span>
-                <span className="tnum text-lg font-extrabold text-[#C05A2E]">{calcKg||"0"}</span>
-              </div>
-              <div className="grid grid-cols-3 gap-1.5 mb-2">
-                {["1","2","3","4","5","6","7","8","9",".","0","删"].map(k=>(
-                  <button key={k} onClick={()=>{ if(k==="删") setCalcKg(s=>s.slice(0,-1)); else if(k==="."&&calcKg.includes(".")) return; else setCalcKg(s=>(s+k).replace(/^\./,"0.")); }}
-                    className="py-2.5 rounded-xl bg-[#FAF4E4] border border-[#EDE3CC] text-lg font-bold text-[#3A2D24] active:bg-[#EDE3CC]">{k}</button>
-                ))}
-              </div>
-              <div className="flex gap-2 mb-2">
-                <button onClick={()=>{ const kg=parseFloat(calcKg); if(!kg||kg<=0){showToast("请输入重量");return;} const p=sellPriceOrFallback(calcVar,calcGrade); setCalcLines(ls=>[...ls,{variety:calcVar,grade:calcGrade,kg,price:p,amt:Math.round(kg*p*100)/100}]); setCalcKg(""); }} className="flex-1 h-[42px] rounded-xl bg-[#4C7A3F] text-white text-sm font-bold">+ 加入</button>
-                <button onClick={()=>setCalcLines([])} className="w-[42px] h-[42px] rounded-xl bg-[#F3EBD8] text-[#8A7A55] font-bold">C</button>
-              </div>
-              {calcLines.length>0 && (
-                <div className="border-t border-b border-dashed border-[#DFD4BC] py-2 mb-2">
-                  {calcLines.map((l,i)=>(
-                    <div key={i} className="flex justify-between text-xs py-1 tnum">
-                      <span className="font-bold text-[#3A2D24]">{l.variety}·{l.grade} {l.kg}kg × {l.price}</span>
-                      <span className="text-[#C05A2E] font-bold">RM{fmt(l.amt)}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-              <div className="flex justify-between items-end mb-3">
-                <span className="text-xs text-[#8A7A55]">合计</span>
-                <span className="text-2xl font-extrabold tnum text-[#C05A2E]">RM{fmt(total)}</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 mb-2">
-                {[["散客·无Chop","散客 · 无Chop"],["带客·要Chop","带客 · 要Chop"]].map(([v,l])=>(
-                  <button key={v} onClick={()=>setCalcChop(v)} className={"h-[40px] rounded-xl text-xs font-bold border "+(calcChop===v?(v==="散客·无Chop"?"bg-[#E3E8F5] border-[#A9B7DC] text-[#3E5490]":"bg-[#F9E3E7] border-[#E9A8B8] text-[#A33B30]"):"border-[#EDE3CC] bg-[#FAF4E4] text-[#8A7A55]")}>{l}</button>
-                ))}
-              </div>
-              {!calcChop && <div className="text-[10px] text-[#A33B30] mb-2">提交前必须选：散客 或 带客</div>}
-              <input value={calcNote} onChange={e=>setCalcNote(e.target.value)} placeholder="备注（如：游客团 8 人）" className="w-full h-[40px] border border-[#EDE3CC] rounded-xl px-3 mb-2 text-xs bg-[#FAF4E4]"/>
-              <button onClick={staffSubmitSale} className="w-full h-[46px] rounded-2xl bg-[#C05A2E] text-white font-bold text-sm">提交卖出给老板</button>
-            </SectionCard>
-          );})()}
         </div>
       );
     }
@@ -1170,6 +1181,7 @@ function App(){
     ["weigh",Ic.scale,"称重","bg-[#F9F1D4] text-[#8B6E14]"],
     ["flow",Ic.receipt,"流水","bg-[#F6DFDB] text-[#A33B30]"],
     ["price",Ic.tag,"卖价","bg-[#E9F1D8] text-[#4C7A3F]"],
+    ["calc",Ic.copy,"算单","bg-[#F9F1D4] text-[#8B6E14]"],
     ["punch",Ic.clock,"打卡","bg-[#F4E0EE] text-[#A8537C]"],
     ["expense",Ic.wallet,"开销","bg-[#E3E8F5] text-[#3E5490]"],
     ["ledger",Ic.chart,"总账","bg-[#E0F0E7] text-[#2E7D5B]"]
@@ -1318,12 +1330,23 @@ function App(){
         </Sheet>
       )}
       <div className="px-3.5 pt-1">
+        {role==="员工" && notice && (
+          <div className="mb-3 rounded-2xl bg-[#F9F1D4] border border-[#EAD9A6] p-3.5 flex items-start gap-2.5 pop">
+            <span className="text-lg leading-none mt-0.5">📢</span>
+            <div className="flex-1">
+              <div className="text-sm font-bold text-[#8B6E14]">{notice.msg}</div>
+              <div className="text-[10px] text-[#B0A47E] mt-0.5">{notice.by} 发布 · {new Date(notice.ts).toLocaleTimeString("en-MY",{hour:"2-digit",minute:"2-digit"})}{notice.prices && " · 卖价已同步最新"}</div>
+            </div>
+            <button onClick={()=>showToast("已知悉")} className="h-[30px] px-3 rounded-full bg-[#3A2D24] text-white text-[11px] font-bold shrink-0">知道了</button>
+          </div>
+        )}
         {tab==="weigh" && <WeighPage/>}
         {tab==="price" && <PricePage/>}
         {tab==="flow" && (canSee("flow") ? <FlowPage/> : <LockCard/>)}
         {tab==="expense" && <ExpensePage/>}
         {tab==="ledger" && <LedgerPage/>}
         {tab==="punch" && <PunchPage/>}
+        {tab==="calc" && <CalcPage/>}
       </div>
       {docModal && <DocSheet doc={purchases.find(p=>p.id===docModal.id)||docModal} onClose={()=>setDocModal(null)}/>}
       {docView && <DocSheet doc={purchases.find(p=>p.id===docView.id)||docView} onClose={()=>setDocView(null)}/>}
