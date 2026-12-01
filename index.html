@@ -855,9 +855,14 @@ function App(){
             <div className="rounded-xl bg-[#E4F3EA] p-3"><div className="text-[10px] text-[#2E7D5B]">上班时间</div><div className="text-xl font-extrabold tnum text-[#2E7D5B]">{rec&&rec.in?rec.in:"--:--"}</div></div>
             <div className="rounded-xl bg-[#F7E8D2] p-3"><div className="text-[10px] text-[#9C6414]">下班时间</div><div className="text-xl font-extrabold tnum text-[#9C6414]">{rec&&rec.out?rec.out:"--:--"}</div></div>
           </div>
+          {canMark && (
+            <div className="grid grid-cols-2 gap-2 mb-3">
+              <button onClick={()=>punch(st.id,"in")} className={"h-[42px] rounded-xl text-sm font-bold "+(rec&&rec.in?"bg-[#FAF4E4] border border-[#EDE3CC] text-[#A79B7B]":"bg-[#4C7A3F] text-white")}>{rec&&rec.in?"已打卡上班":"上班打卡"}</button>
+              <button onClick={()=>punch(st.id,"out")} className={"h-[42px] rounded-xl text-sm font-bold "+(rec&&rec.in&&!rec.out?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#A79B7B]")}>{rec&&rec.out?"已打卡下班":"下班打卡"}</button>
+            </div>
+          )}
           {rec&&rec.in&&!rec.out&&canMark && (
-            <div className="border border-dashed border-[#DFD4BC] rounded-2xl p-3 mb-3">
-              <div className="text-[11px] font-bold text-[#8A7A55] mb-2">今日加班 OT 登记</div>
+            <div className="border border-dashed border-[#DFD4BC] rounded-2xl p-3 mb-3">              <div className="text-[11px] font-bold text-[#8A7A55] mb-2">今日加班 OT 登记</div>
               <div className="flex gap-2 overflow-x-auto noscroll whitespace-nowrap pb-2">
                 {["夜里卸黑刺","游客团延迟","开果/打包加班","档口补货"].map(r=>(
                   <button key={r} onClick={()=>addOT(st.id,1,r)} className={"shrink-0 px-3 h-[34px] rounded-full text-xs font-bold "+(rec.otReason===r?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{r}</button>
