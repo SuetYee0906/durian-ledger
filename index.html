@@ -119,6 +119,8 @@ function App(){
   const [calcGrade,setCalcGrade] = useState("A");
   const [calcNote,setCalcNote] = useState("");
   const [calcChop,setCalcChop] = useState(null);
+  const [calcPay,setCalcPay] = useState(null); // Cash / TNG / 未收
+  const [calcPhoto,setCalcPhoto] = useState(null);
 
   const [owners,setOwners] = useState(stored?.owners || ["8706","7219","101","118","Ah Cai","K"]);
   const [ownerInput,setOwnerInput] = useState("");
@@ -282,10 +284,12 @@ function App(){
   const staffSubmitSale = () => {
     if(!calcLines.length){ showToast("请先加入计算明细"); return; }
     if(!calcChop){ showToast("必须二选一：散客·无Chop 或 带客·要Chop"); return; }
+    if(!calcPay){ showToast("请选收款方式：现金 / TNG / 未收"); return; }
+    if(calcPay==="TNG" && !calcPhoto){ showToast("TNG 收款请拍转账截图"); return; }
     const total = calcLines.reduce((s,l)=>s+l.amt,0);
-    setSales(ss=>[{id:uid(),date:todayStr(),month:todayStr().slice(0,7),amt:Math.round(total*100)/100,channel:"游客零售",variety:calcLines.length>1?"MIX 混合":calcLines[0].variety,chop:calcChop,guide:null,commission:null,tng:false,by:myStaff?myStaff.name:"员工",lines:calcLines,note:calcNote},...ss]);
-    setCalcLines([]); setCalcKg(""); setCalcNote(""); setCalcChop(null);
-    showToast("已提交给老板 RM"+fmt(total));
+    setSales(ss=>[{id:uid(),date:todayStr(),month:todayStr().slice(0,7),amt:Math.round(total*100)/100,channel:"游客零售",variety:calcLines.length>1?"MIX 混合":calcLines[0].variety,chop:calcChop,guide:null,commission:null,tng:false,pay:calcPay,photo:calcPhoto,by:myStaff?myStaff.name:"员工",lines:calcLines,note:calcNote},...ss]);
+    setCalcLines([]); setCalcKg(""); setCalcNote(""); setCalcChop(null); setCalcPay(null); setCalcPhoto(null);
+    showToast(calcPay==="未收"?"已入账（标记未收）":"已入公司账 RM"+fmt(total)+" · "+calcPay);
   };
   const evalExpr = s => { try{ if(/^\s*-?[\d.]+(\s*\+\s*-?[\d.]+)+\s*$/.test(s)) return s.split("+").reduce((a,b)=>a+parseFloat(b),0);}catch(e){} return parseFloat(s); };
   const saveExpense = () => {
@@ -478,6 +482,16 @@ function App(){
           <Ic.save className="w-4 h-4"/>保存单据图片（打印 / 存 PDF）
         </button>
       </Sheet>
+    );
+  };
+
+  const SalePhoto = ({photo}) => {
+    const [open,setOpen] = useState(false);
+    return (
+      <div className="mt-2">
+        <button onClick={()=>setOpen(o=>!o)} className="text-[10px] font-bold text-[#3E5490] bg-[#E3E8F5] px-2.5 py-1 rounded-full">📷 查看收款截图</button>
+        {open && <img src={photo} className={"mt-2 rounded-xl max-h-48 object-cover border border-[#EDE3CC] "+(mask?"blur-md":"")}/>}
+      </div>
     );
   };
 
@@ -708,7 +722,12 @@ function App(){
                 <span className="text-[11px] tnum text-[#A79B7B]">{s.date}</span>
               </div>
               <div className="text-[11px] text-[#8A7A55]">{s.channel} · {s.variety} · {s.chop}{s.by && <span className="text-[#4C7A3F] font-bold"> · {s.by} 记录</span>}</div>
+              <div className="flex items-center gap-1.5 mt-1.5">
+                {s.pay && <span className={"text-[10px] px-2 py-0.5 rounded-full font-bold "+(s.pay==="Cash"?"bg-[#E4F3EA] text-[#2E7D5B]":s.pay==="TNG"?"bg-[#E3E8F5] text-[#3E5490]":"bg-[#F6DFDB] text-[#A33B30]")}>{s.pay==="Cash"?"现金已收":s.pay==="TNG"?"TNG 已收":"未收钱"}</span>}
+                {s.note && <span className="text-[10px] text-[#A79B7B]">{s.note}</span>}
+              </div>
               {s.lines && <div className="text-[10px] text-[#A79B7B] tnum mt-0.5">{s.lines.map(l=>`${l.variety}·${l.grade} ${l.kg}kg`).join(" · ")}</div>}
+              {s.photo && <SalePhoto photo={s.photo}/>}
               {s.guide && <div className="text-[11px] text-[#8A7A55] mt-1 tnum">Chop: {s.guide} → RM{fmt(s.commission)}</div>}
               <div className="flex gap-2 mt-3">
                 {s.chop==="带客·要Chop" && !s.commission && <button onClick={()=>setChopModal(s)} className="flex-1 h-[38px] rounded-xl bg-[#F9E3E7] text-[#A33B30] text-xs font-bold flex items-center justify-center gap-1"><Ic.plus className="w-3.5 h-3.5"/>补 Chop</button>}
@@ -976,8 +995,23 @@ function App(){
                 ))}
               </div>
               {!calcChop && <div className="text-[10px] text-[#A33B30] mb-2">提交前必须选：散客 或 带客</div>}
+              <div className="text-[11px] font-bold text-[#A79B7B] mb-1.5">收款方式</div>
+              <div className="grid grid-cols-3 gap-1.5 mb-2">
+                {[["Cash","现金 · Cash","bg-[#E4F3EA] text-[#2E7D5B]"],["TNG","TNG 收款","bg-[#E3E8F5] text-[#3E5490]"],["未收","还没收钱","bg-[#F6DFDB] text-[#A33B30]"]].map(([v,l,cls])=>(
+                  <button key={v} onClick={()=>{setCalcPay(v); if(v!=="TNG") setCalcPhoto(null);}} className={"h-[40px] rounded-xl text-xs font-bold border "+(calcPay===v?cls+" border-transparent":"border-[#EDE3CC] bg-[#FAF4E4] text-[#8A7A55]")}>{l}</button>
+                ))}
+              </div>
+              {calcPay==="TNG" && (
+                <div className="mb-2">
+                  <label className="block border border-dashed border-[#DFD4BC] rounded-xl py-3 text-center text-xs text-[#8A7A55] cursor-pointer">
+                    📷 拍/传 TNG 转账截图{calcPhoto?"（已附 ✓）":"（必填）"}
+                    <input type="file" accept="image/*" capture="environment" className="hidden" onChange={e=>{const f=e.target.files[0]; if(f){const r=new FileReader(); r.onload=ev=>setCalcPhoto(ev.target.result); r.readAsDataURL(f);}}}/>
+                  </label>
+                  {calcPhoto && <img src={calcPhoto} className="mt-2 rounded-xl max-h-32 object-cover border border-[#EDE3CC]"/>}
+                </div>
+              )}
               <input value={calcNote} onChange={e=>setCalcNote(e.target.value)} placeholder="备注（如：游客团 8 人）" className="w-full h-[40px] border border-[#EDE3CC] rounded-xl px-3 mb-2 text-xs bg-[#FAF4E4]"/>
-              <button onClick={staffSubmitSale} className="w-full h-[46px] rounded-2xl bg-[#C05A2E] text-white font-bold text-sm">提交卖出给老板</button>
+              <button onClick={staffSubmitSale} className="w-full h-[46px] rounded-2xl bg-[#C05A2E] text-white font-bold text-sm">{calcPay==="未收"?"入账 · 标记未收":"确认收款 · 直接入公司账"}</button>
             </SectionCard>
       </div>
     );
