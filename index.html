@@ -133,18 +133,25 @@ function App(){
     setTab(t);
   };
 
+  const selectOwner = o => {
+    if(o!==ownerSel && billItems.length>0){
+      setBillItems([]);
+      showToast("已切换园主，旧明细已清空（请先为旧园主生成单据）");
+    }
+    setOwnerSel(o);
+  };
   const addToBill = () => {
     const kg = parseFloat(kgInput);
     if(!kg || kg<=0){ showToast("请输入重量"); return; }
     const p = priceFor(varietySel,gradeSel);
     setBillItems(items=>{
-      const idx = items.findIndex(i=>i.grade===gradeSel && i.variety===varietySel);
+      const idx = items.findIndex(i=>i.grade===gradeSel && i.variety===varietySel && i.owner===ownerSel);
       if(idx>=0){
         const c = [...items];
         c[idx] = {...c[idx], batches:[...c[idx].batches,kg], kg:Math.round((c[idx].kg+kg)*100)/100};
         return c;
       }
-      return [...items,{grade:gradeSel,variety:varietySel,kg:kg,price:p,batches:[kg]}];
+      return [...items,{grade:gradeSel,variety:varietySel,owner:ownerSel,kg:kg,price:p,batches:[kg]}];
     });
     setKgInput("");
     showToast(`已加入 ${gradeSel} ${kg}kg @ RM${p}/kg`);
@@ -284,7 +291,7 @@ function App(){
         <div className="text-xs font-bold text-[#8A7A55] mb-2">园主编号</div>
         <div className="flex flex-wrap gap-2">
           {owners.map(o=>(
-            <button key={o} onClick={()=>setOwnerSel(o)} className={"px-3 py-1.5 rounded-full text-sm font-bold tnum transition "+(ownerSel===o?"bg-[#8AAE3F] text-white":"bg-[#F3EBD8] text-[#5B4E32]")}>{mask?o.slice(0,1)+"••":o}</button>
+            <button key={o} onClick={()=>selectOwner(o)} className={"px-3 py-1.5 rounded-full text-sm font-bold tnum transition "+(ownerSel===o?"bg-[#8AAE3F] text-white":"bg-[#F3EBD8] text-[#5B4E32]")}>{mask?o.slice(0,1)+"••":o}</button>
           ))}
           <div className="flex items-center gap-1">
             <input value={newOwner} onChange={e=>setNewOwner(e.target.value)} placeholder="新编号" className="w-16 px-2 py-1 rounded-full border border-[#EDE3CC] text-xs bg-[#FAF4E4]"/>
@@ -324,13 +331,14 @@ function App(){
         <button onClick={addToBill} className="w-full mt-3 py-3.5 rounded-2xl bg-[#8AAE3F] text-white font-bold text-lg">➕ 加入本单（{gradeSel} · RM{priceFor(varietySel,gradeSel)}/kg）</button>
       </div>
       <div className="bg-[#FFFDF8] rounded-[24px] border border-[#EDE3CC] p-3">
-        <div className="text-xs font-bold text-[#8A7A55] mb-2">🧾 实时小票 · {ownerSel} · {varietySel}</div>
+        <div className="text-xs font-bold text-[#8A7A55] mb-2">🧾 实时小票 · {billItems.length ? billItems[0].owner+" · 多品种" : ownerSel+" · "+varietySel}</div>
         {billItems.length===0 ? <div className="text-sm text-[#B0A47E] py-3 text-center">还没有加入称重明细</div> : (
           <div className="space-y-1.5 mb-2">
             {billItems.map((i,ix)=>(
               <div key={ix} className="flex items-center justify-between bg-[#FAF4E4] rounded-xl px-3 py-2 text-sm">
                 <div>
-                  <span className="font-bold text-[#5B4E32]">{i.grade}</span>
+                  <span className="font-bold text-[#5B4E32]">{i.variety} · {i.grade}</span>
+                  {i.owner!==ownerSel && <span className="text-[10px] text-[#B0A47E] ml-1">({i.owner})</span>}
                   <span className="text-[#B0A47E] text-xs ml-1 tnum">{i.batches.join(" + ")} = {i.kg}kg</span>
                 </div>
                 <div className="flex items-center gap-2">
