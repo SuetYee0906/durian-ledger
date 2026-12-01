@@ -75,7 +75,12 @@ const LS_KEY = "durian_ledger_v1";
 function loadStore(){ try{ const raw=localStorage.getItem(LS_KEY); if(raw) return JSON.parse(raw);}catch(e){} return null; }
 function saveStore(d){ try{ localStorage.setItem(LS_KEY, JSON.stringify(d)); }catch(e){} }
 const stored = loadStore();
-function todayStr(){ const d=new Date(); return `2026-12-${String(d.getDate()).padStart(2,"0")}`; }
+function todayStr(){
+  const d=new Date();
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0");
+  return `${y}-${m}-${String(d.getDate()).padStart(2,"0")}`;
+}
+const seedDate = (()=>{ const d=new Date(); const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"); return {date:`${y}-${m}-01`, month:`${y}-${m}`}; })();
 
 /* ---------- 底部抽屉通用外壳 ---------- */
 const Sheet = ({title,onClose,children}) => (
@@ -106,6 +111,8 @@ function App(){
   const [loginEmpPin,setLoginEmpPin] = useState("");
   const [loginEmpErr,setLoginEmpErr] = useState(false);
   const [newOwnerModal,setNewOwnerModal] = useState(false);
+  const [gpModal,setGpModal] = useState(false);
+  const [gpDraft,setGpDraft] = useState({});
 
   const [owners,setOwners] = useState(stored?.owners || ["8706","7219","101","118","Ah Cai","K"]);
   const [ownerInput,setOwnerInput] = useState("");
@@ -123,16 +130,27 @@ function App(){
   const [prices,setPrices] = useState(stored?.prices || {
     "黑刺A":68,"黑刺B":58,"猫山王A":62,"猫山王B":52,"红虾":38,"101":35,"D24":32,"家庭配套":168
   });
+  const [gradePrices,setGradePrices] = useState(stored?.gradePrices || null);
   const [editPriceKey,setEditPriceKey] = useState(null);
   const [editPriceVal,setEditPriceVal] = useState("");
 
   const gradeBase = {"A":60,"B":50,"C":40,"2C":35,"3C":30,"F":20,"Z":15,"ZZ":10};
   const varietyAdj = {"BT":8,"MSW":5,"D24":0,"IOI":-3,"RED":-2};
-  const priceFor = (v,g)=> gradeBase[g] + (varietyAdj[v]||0) + (g==="A"?3:0);
+  const priceFor = (v,g)=> (gradePrices && gradePrices[v] && gradePrices[v][g]!=null) ? gradePrices[v][g] : (gradeBase[g] + (varietyAdj[v]||0) + (g==="A"?3:0));
 
-  const [purchases,setPurchases] = useState(stored?.purchases || []);
-  const [sales,setSales] = useState(stored?.sales || []);
-  const [expenses,setExpenses] = useState(stored?.expenses || []);
+  const [purchases,setPurchases] = useState(stored?.purchases === undefined ? [
+    {id:uid(),date:seedDate.date,owner:"8706",items:[{grade:"A",variety:"BT",owner:"8706",kg:4.0,price:71,batches:[4.0]},{grade:"B",variety:"MSW",owner:"8706",kg:6.7,price:55,batches:[6.7]}],totalKg:10.7,totalRM:651.9,status:"未付",note:"",photo:null},
+    {id:uid(),date:seedDate.date,owner:"7219",items:[{grade:"C",variety:"D24",owner:"7219",kg:8.2,price:40,batches:[8.2]}],totalKg:8.2,totalRM:328,status:"已付",note:"DuitNow 转账",photo:null},
+  ] : (stored?.purchases || []));
+  const [sales,setSales] = useState(stored?.sales === undefined ? [
+    {id:uid(),date:seedDate.date,month:seedDate.month,amt:2180,channel:"游客零售",variety:"MIX 混合",chop:"带客·要Chop",guide:"阿明 (CHOP #12 · 车牌 VJF 8821)",commission:218,tng:false},
+    {id:uid(),date:seedDate.date,month:seedDate.month,amt:1680,channel:"家庭配套",variety:"MIX 混合",chop:"散客·无Chop",guide:null,commission:null,tng:false},
+  ] : (stored?.sales || []));
+  const [expenses,setExpenses] = useState(stored?.expenses === undefined ? [
+    {id:uid(),date:seedDate.date,type:"生意开销",cat:"CCTV",amt:539.48,who:"老板",note:"监控年费",photo:null},
+    {id:uid(),date:seedDate.date,type:"生意开销",cat:"NSK",amt:338.65,who:"老板娘",note:"耗材采购",photo:null},
+    {id:uid(),date:seedDate.date,type:"私人开销",cat:"Cendol/家用",amt:80,who:"老板",note:"",photo:null},
+  ] : (stored?.expenses || []));
   const [monthFilter,setMonthFilter] = useState("2026-12");
 
   const [flowTab,setFlowTab] = useState("收果单据");
@@ -158,14 +176,17 @@ function App(){
   const selfStaff = session?.staffId ? staff.find(s=>s.id===session.staffId) : null;
   const isStaffLogin = role==="员工";
   const myStaff = isStaffLogin ? (selfStaff||null) : null;
-  const [attendance,setAttendance] = useState(stored?.attendance || []);
+  const [attendance,setAttendance] = useState(stored?.attendance === undefined ? [
+    {id:uid(),staffId:"st1",date:seedDate.date,in:"09:02",out:"18:05",ot:0,otReason:"",who:"老板",gps:null,dist:42},
+    {id:uid(),staffId:"st2",date:seedDate.date,in:"09:10",out:null,ot:0,otReason:"",who:"Manager",gps:null,dist:67},
+  ] : (stored?.attendance || []));
   const [advances,setAdvances] = useState(stored?.advances || []);
   const [payroll,setPayroll] = useState(stored?.payroll || []);
   const [attStaff,setAttStaff] = useState(null);
   const [gpsLoc,setGpsLoc] = useState(stored?.gpsLoc || null); // 档口锚点 {lat,lng}
 
   const showToast = t => { setToast(t); setTimeout(()=>setToast(""),1600); };
-  useEffect(()=>{ saveStore({owners,prices,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session}); },[owners,prices,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session]);
+  useEffect(()=>{ saveStore({owners,prices,gradePrices,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session}); },[owners,prices,gradePrices,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session]);
   const canSee = t => {
     if(!role) return false;
     if(role==="员工") return t==="price"||t==="punch";
@@ -575,13 +596,11 @@ function App(){
           </button>
         </SectionCard>
         <SectionCard className="p-4">
-          <div className="text-[11px] font-bold text-[#A79B7B] tracking-wide mb-2">身份切换</div>
-          <div className="grid grid-cols-4 gap-2">
-            {ROLES.map(r=>(
-              <button key={r} onClick={()=>doSetRole(r)} className={"h-[42px] rounded-xl text-xs font-bold "+(role===r?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{r}</button>
-            ))}
-          </div>
-          <div className="text-[10px] text-[#B0A47E] mt-2.5 text-center">PIN：老板 8888 · 老板娘 6666 · Manager 1111 · 员工免 PIN</div>
+          <div className="text-[11px] font-bold text-[#A79B7B] tracking-wide mb-2">收果单价</div>
+          <button onClick={()=>{setGpDraft(JSON.parse(JSON.stringify(gradePrices||{}))); setGpModal(true);}} className="w-full h-[42px] rounded-xl bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32] text-sm font-bold flex items-center justify-center gap-2">
+            <Ic.edit className="w-4 h-4"/>调收果价（各品种 · 各等级 RM/kg）
+          </button>
+          <div className="text-[10px] text-[#B0A47E] mt-2 text-center">仅老板/老板娘可改 · 称重页实时生效</div>
         </SectionCard>
       </div>
     );
@@ -858,6 +877,11 @@ function App(){
           <OwnerSummary/>
         </SectionCard>
         <SectionCard className="p-4"><GradeDistribution/></SectionCard>
+        <button onClick={()=>{
+          localStorage.removeItem(LS_KEY);
+          setPurchases([]); setSales([]); setExpenses([]); setAttendance([]); setAdvances([]); setPayroll([]); setGradePrices(null); setGpsLoc(null);
+          showToast("数据已清空 · 刷新页面将重新载入示例数据");
+        }} className="w-full h-[42px] rounded-xl bg-[#FFFDF8] border border-[#EDE3CC] text-[#A79B7B] text-xs font-bold">重置示例数据（清空本地记录，刷新后恢复演示数据）</button>
       </div>
     );
   };
@@ -882,7 +906,7 @@ function App(){
           <div className="flex items-start justify-between mb-3">
             <div>
               <div className="font-extrabold text-[#3A2D24]">{st.name} <span className="text-xs font-bold text-[#A79B7B]">· {st.job}</span></div>
-              <div className="text-[11px] text-[#A79B7B] tnum mt-0.5">{st.type==="月薪"?"月薪 RM"+st.base:"日薪 RM"+st.base+" · OT RM"+st.otRate+"/h"} {canMark?`· 出勤 ${c.days} 天 · OT ${c.ot}h`:""}</div>
+              <div className="text-[11px] text-[#A79B7B] tnum mt-0.5">{canPay?(st.type==="月薪"?"月薪 RM"+st.base:"日薪 RM"+st.base+" · OT RM"+st.otRate+"/h"):"现场工友"} {canMark?`· 出勤 ${c.days} 天 · OT ${c.ot}h`:""}</div>
             </div>
             {rec&&rec.in&&!rec.out&&<span className="text-[10px] px-2.5 py-1 rounded-full font-bold bg-[#E4F3EA] text-[#2E7D5B]">在岗中</span>}
           </div>
@@ -896,8 +920,9 @@ function App(){
               <button onClick={()=>punch(st.id,"out")} className={"h-[42px] rounded-xl text-sm font-bold "+(rec&&rec.in&&!rec.out?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#A79B7B]")}>{rec&&rec.out?"已打卡下班":"下班打卡"}</button>
             </div>
           )}
-          {rec&&rec.in&&!rec.out&&canMark && (
-            <div className="border border-dashed border-[#DFD4BC] rounded-2xl p-3 mb-3">              <div className="text-[11px] font-bold text-[#8A7A55] mb-2">今日加班 OT 登记</div>
+          {rec&&rec.in&&canMark && (
+            <div className="border border-dashed border-[#DFD4BC] rounded-2xl p-3 mb-3">
+              <div className="text-[11px] font-bold text-[#8A7A55] mb-2">今日加班 OT 登记</div>
               <div className="flex gap-2 overflow-x-auto noscroll whitespace-nowrap pb-2">
                 {["夜里卸黑刺","游客团延迟","开果/打包加班","档口补货"].map(r=>(
                   <button key={r} onClick={()=>addOT(st.id,1,r)} className={"shrink-0 px-3 h-[34px] rounded-full text-xs font-bold "+(rec.otReason===r?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{r}</button>
@@ -1178,6 +1203,35 @@ function App(){
           </div>
         </Sheet>
       )}
+      {gpModal && (
+        <Sheet title="调收果价（RM/kg）" onClose={()=>setGpModal(false)}>
+          <div className="space-y-3">
+            {[["BT","黑刺"],["MSW","猫山王"],["D24","D24"],["IOI","IOI"],["RED","红虾"]].map(([v,n])=>(
+              <div key={v} className="bg-[#FAF4E4] rounded-xl p-3">
+                <div className="text-xs font-bold text-[#3A2D24] mb-2">{v} · {n}</div>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {["A","B","C","2C","3C","F","Z","ZZ"].map(g=>(
+                    <div key={g} className="text-center">
+                      <div className="text-[10px] text-[#A79B7B] mb-0.5">{g}</div>
+                      <input value={gpDraft[v]?.[g]??""} placeholder={String(gradeBase[g]+(varietyAdj[v]||0)+(g==="A"?3:0))}
+                        onChange={e=>{
+                          const d=JSON.parse(JSON.stringify(gpDraft)); d[v]=d[v]||{};
+                          if(e.target.value==="") delete d[v][g]; else d[v][g]=parseFloat(e.target.value)||0;
+                          setGpDraft(d);
+                        }}
+                        inputMode="decimal" className="w-full h-[34px] rounded-lg border border-[#EDE3CC] bg-white text-center text-xs tnum"/>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-2 mt-4">
+            <button onClick={()=>{setGradePrices(null); setGpModal(false); showToast("已恢复默认收果价");}} className="flex-1 py-3 rounded-xl bg-[#F3EBD8] text-[#8A7A55] text-sm font-bold">恢复默认</button>
+            <button onClick={()=>{const d={}; Object.entries(gpDraft).forEach(([v,gs])=>{Object.entries(gs).forEach(([g,val])=>{if(val>0){d[v]=d[v]||{}; d[v][g]=val;}});}); setGradePrices(Object.keys(d).length?d:null); setGpModal(false); showToast("收果价已更新");}} className="flex-1 py-3 rounded-xl bg-[#4C7A3F] text-white text-sm font-bold">保存</button>
+          </div>
+        </Sheet>
+      )}
       <div className="px-3.5 pt-1">
         {tab==="weigh" && <WeighPage/>}
         {tab==="price" && <PricePage/>}
@@ -1191,9 +1245,9 @@ function App(){
       {chopModal && <ChopSheet sale={chopModal} onClose={()=>setChopModal(null)}/>}
       {toast && <div className="fixed bottom-24 left-1/2 -translate-x-1/2 bg-[#3A2D24] text-white text-sm px-4 py-2.5 rounded-full shadow-lg z-[60] pop">{toast}</div>}
       <div className="fixed bottom-3 left-3 right-3 z-30 flex justify-center pointer-events-none">
-        <div className="pointer-events-auto grid grid-cols-6 gap-1 bg-[#FFFDF8]/95 backdrop-blur rounded-full border border-[#EDE3CC] shadow-lg p-1.5 w-full max-w-[420px]">
+        <div className="pointer-events-auto flex justify-around bg-[#FFFDF8]/95 backdrop-blur rounded-full border border-[#EDE3CC] shadow-lg p-1.5" style={{width: TABS.filter(([id])=>canSee(id)).length<=2 ? 220 : "100%", maxWidth: 420}}>
           {TABS.filter(([id])=>canSee(id)).map(([id,IcC,label,activeBg])=>(
-            <button key={id} onClick={()=>goTab(id)} className={"flex flex-col items-center py-2 rounded-full transition "+(tab===id?activeBg+" soft":"text-[#A79B7B]")}>
+            <button key={id} onClick={()=>goTab(id)} className={"flex-1 flex flex-col items-center py-2 rounded-full transition "+(tab===id?activeBg+" soft":"text-[#A79B7B]")}>
               <IcC className="w-[18px] h-[18px]"/>
               <span className="text-[10px] font-bold mt-0.5">{label}</span>
             </button>
