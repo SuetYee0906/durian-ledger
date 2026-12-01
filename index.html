@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>小榴莲记账</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M18 4L21 7L26 6L27 11L31 13L29 18L31 23L27 26L25 31L20 30L18 33L16 30L11 31L9 26L5 23L7 18L5 13L9 11L10 6L15 7L18 4Z' fill='%23A7D479' stroke='%233A2D24' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='19' r='7.5' fill='%23FDE68A'/%3E%3Ccircle cx='15' cy='18' r='1.3' fill='%233A2D24'/%3E%3Ccircle cx='21' cy='18' r='1.3' fill='%233A2D24'/%3E%3Cpath d='M16 21C17 22.4 19 22.4 20 21' fill='none' stroke='%233A2D24' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' fill='%23FAF4E4'/%3E%3Cpath d='M18 4L21 7L26 6L27 11L31 13L29 18L31 23L27 26L25 31L20 30L18 33L16 30L11 31L9 26L5 23L7 18L5 13L9 11L10 6L15 7L18 4Z' fill='%23A7D479' stroke='%233A2D24' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='19' r='7.5' fill='%23FDE68A'/%3E%3Ccircle cx='15' cy='18' r='1.3' fill='%233A2D24'/%3E%3Ccircle cx='21' cy='18' r='1.3' fill='%233A2D24'/%3E%3Cpath d='M16 21C17 22.4 19 22.4 20 21' fill='none' stroke='%233A2D24' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <script src="https://cdn.tailwindcss.com"></script>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
@@ -54,15 +56,39 @@ const Ic = {
 
 /* 可爱榴莲 Logo（自绘 SVG） */
 const DurianIcon = ({size=30}) => (
-  <svg width={size} height={size} viewBox="0 0 48 48">
-    <ellipse cx="24" cy="27" rx="16" ry="15" fill="#B7C86A"/>
-    <path d="M14 18 Q18 12 22 16 M24 14 Q28 8 31 14 M32 18 Q37 14 38 20 M10 26 Q6 24 8 20 M38 28 Q43 26 41 22" stroke="#7B9E3B" strokeWidth="3" fill="none" strokeLinecap="round"/>
-    <circle cx="18" cy="26" r="2.4" fill="#5F7026"/>
-    <circle cx="28" cy="24" r="2.4" fill="#5F7026"/>
-    <circle cx="23" cy="32" r="2.4" fill="#5F7026"/>
-    <circle cx="31" cy="32" r="2.4" fill="#5F7026"/>
-    <path d="M20 36 Q24 40 29 35" stroke="#5F7026" strokeWidth="2" fill="none" strokeLinecap="round"/>
-    <path d="M24 12 Q23 6 28 4 Q27 9 25 11" fill="#8AAE3F"/>
+  <svg width={size} height={size} viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M18 4L21 7L26 6L27 11L31 13L29 18L31 23L27 26L25 31L20 30L18 33L16 30L11 31L9 26L5 23L7 18L5 13L9 11L10 6L15 7L18 4Z" fill="#A7D479" stroke="#3A2D24" strokeWidth="2" strokeLinejoin="round"/>
+    <circle cx="18" cy="19" r="7.5" fill="#FDE68A"/>
+    <circle cx="15" cy="18" r="1.3" fill="#3A2D24"/>
+    <circle cx="21" cy="18" r="1.3" fill="#3A2D24"/>
+    <path d="M16 21C17 22.4 19 22.4 20 21" stroke="#3A2D24" strokeWidth="1.4" strokeLinecap="round"/>
+  </svg>
+);
+
+/* 探头小榴莲吉祥物（locked=true 变闭眼委屈脸，用于锁定页） */
+const DurianPeeking = ({locked=false, className="w-20 h-16"}) => (
+  <svg viewBox="0 0 120 92" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+    <path d="M58 6C58 4 63 4 64 7L62 16H57L58 6Z" fill="#8D6E63" stroke="#3A2D24" strokeWidth="2.5" strokeLinejoin="round"/>
+    <path d="M60 14L68 20L78 17L82 26L92 27L92 37L101 43L96 52L102 62L93 69L94 80H26L27 69L18 62L24 52L19 43L28 37L28 27L38 26L42 17L52 20L60 14Z" fill="#A7D479" stroke="#3A2D24" strokeWidth="2.8" strokeLinejoin="round"/>
+    <ellipse cx="60" cy="57" rx="25" ry="20" fill="#FDE68A"/>
+    {locked ? (
+      <>
+        <path d="M44 50L50 53L44 56" stroke="#3A2D24" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M76 50L70 53L76 56" stroke="#3A2D24" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
+      </>
+    ) : (
+      <>
+        <circle cx="47" cy="52" r="3" fill="#3A2D24"/>
+        <circle cx="73" cy="52" r="3" fill="#3A2D24"/>
+        <circle cx="46" cy="50.8" r="1" fill="#FFFFFF"/>
+        <circle cx="72" cy="50.8" r="1" fill="#FFFFFF"/>
+      </>
+    )}
+    <ellipse cx="39" cy="58" rx="4.2" ry="2.5" fill="#FCA5A5"/>
+    <ellipse cx="81" cy="58" rx="4.2" ry="2.5" fill="#FCA5A5"/>
+    <path d="M55 58C56.5 61 63.5 61 65 58" stroke="#3A2D24" strokeWidth="2.3" strokeLinecap="round"/>
+    <ellipse cx="37" cy="81" rx="7" ry="5" fill="#A7D479" stroke="#3A2D24" strokeWidth="2.5"/>
+    <ellipse cx="83" cy="81" rx="7" ry="5" fill="#A7D479" stroke="#3A2D24" strokeWidth="2.5"/>
   </svg>
 );
 
@@ -512,8 +538,8 @@ function App(){
   };
 
   const LockCard = ({text}) => (
-    <div className="bg-[#FFFDF8] rounded-[24px] border border-[#EDE3CC] p-10 text-center pop soft">
-      <div className="w-14 h-14 mx-auto rounded-2xl bg-[#F3EBD8] flex items-center justify-center text-[#B0A47E] mb-3"><Ic.lock className="w-7 h-7"/></div>
+    <div className="bg-[#FFFDF8] rounded-[24px] border border-[#EDE3CC] p-8 text-center pop soft">
+      <div className="flex justify-center mb-2"><DurianPeeking locked={true} className="w-24 h-[72px]"/></div>
       <div className="text-base font-bold text-[#5B4E32]">{text||"无权限已锁定"}</div>
       <div className="text-xs text-[#B0A47E] mt-1">此页面需要更高权限</div>
     </div>
@@ -609,44 +635,76 @@ function App(){
   /* ---------- 卖价页 ---------- */
   const PricePage = () => {
     const canEdit = role==="老板"||role==="老板娘";
-    const colorSet=["bg-[#F9E3E7]","bg-[#E9F1D8]","bg-[#F7E8D2]","bg-[#E0F0E7]","bg-[#E3E8F5]","bg-[#F4E0EE]","bg-[#F9F1D4]","bg-[#E4F0E9]"];
-    const keys=["黑刺A","黑刺B","猫山王A","猫山王B","红虾","101","D24","家庭配套"];
+    const [priceCat,setPriceCat] = useState("全部");
+    /* 条目：品种徽章色 + 名称 + 描述 + 卖价键 */
+    const items=[
+      {key:"黑刺A",badge:"BT",badgeBg:"bg-[#FDE68A]",name:"黑刺 BT · 特选 A 果",desc:"现开堂食 / 饱满圆果",unit:"/kg",cat:"散称 /kg"},
+      {key:"黑刺B",badge:"BT",badgeBg:"bg-[#FDE68A]",name:"黑刺 BT · B 果",desc:"性价比高 / 甜香浓郁",unit:"/kg",cat:"散称 /kg"},
+      {key:"猫山王A",badge:"MSW",badgeBg:"bg-[#B5EAD7]",name:"猫山王 MSW · 老树 A 果",desc:"金黄肉厚 / 回甘微苦",unit:"/kg",cat:"散称 /kg"},
+      {key:"猫山王B",badge:"MSW",badgeBg:"bg-[#B5EAD7]",name:"猫山王 MSW · B 果",desc:"适合现场开吃",unit:"/kg",cat:"散称 /kg"},
+      {key:"红虾",badge:"RED",badgeBg:"bg-[#FCA5A5]",name:"红虾 RED · A/B 果",desc:"奶香绵密 / 偏甜",unit:"/kg",cat:"散称 /kg"},
+      {key:"101",badge:"IOI",badgeBg:"bg-[#F9C99C]",name:"101 IOI · A/B 果",desc:"大众最爱",unit:"/kg",cat:"散称 /kg"},
+      {key:"D24",badge:"D24",badgeBg:"bg-[#BFDBFE]",name:"苏丹王 D24 · A/B 果",desc:"经典风味",unit:"/kg",cat:"散称 /kg"},
+      {key:"家庭配套",badge:"盒",badgeBg:"bg-[#E9D5FF]",name:"家庭配套（约 2kg 果）",desc:"带走礼盒 / 保险袋",unit:"/套",cat:"盒装 / 配套"},
+    ];
+    const cardBg={ "黑刺A":"bg-[#F7F1D8]","黑刺B":"bg-[#F7F1D8]","猫山王A":"bg-[#E4F0E9]","猫山王B":"bg-[#E4F0E9]","红虾":"bg-[#F9E3E7]","101":"bg-[#F7E8D2]","D24":"bg-[#E3E8F5]","家庭配套":"bg-[#F7F1D8]" };
+    const shown = items.filter(it=>priceCat==="全部"||it.cat===priceCat);
     return (
       <div className="space-y-3">
-        <SectionCard className="p-4">
-          <div className="text-center text-[11px] text-[#A79B7B] mb-0.5 tracking-wide">今日鲜果 · 现摘现开</div>
-          <div className="text-center text-lg font-extrabold text-[#3A2D24] mb-4">对外卖价牌{canEdit&&<span className="text-[10px] font-normal text-[#B0A47E] ml-1">（点 ✎ 可编辑）</span>}</div>
-          <div className="grid grid-cols-2 gap-2">
-            {keys.map((k,i)=>(
-              <div key={k} className={"rounded-[20px] p-4 text-center relative "+colorSet[i%8]}>
-                <div className="text-xs font-bold text-[#5B4E32]">{k.includes("A")||k.includes("B")?k.slice(0,-1)+" · "+k.slice(-1):k}</div>
-                <div className="text-2xl font-extrabold text-[#3A2D24] mt-1 tnum">
-                  {editPriceKey===k ? (
-                    <input autoFocus value={editPriceVal} onChange={e=>setEditPriceVal(e.target.value)}
-                      onBlur={()=>{const v=parseFloat(editPriceVal); if(v>0){setPrices(p=>({...p,[k]:v})); setNotice({msg:"今日卖价已更新，以新价为准",ts:Date.now(),by:role,prices:null});} setEditPriceKey(null);}}
-                      onKeyDown={e=>{if(e.key==="Enter")e.target.blur();}}
-                      className="w-16 text-center rounded-lg border border-[#5B4E32]/30 text-lg"/>
-                  ) : <span>RM{prices[k]}</span>}
-                  <span className="text-[11px] font-bold">{k==="家庭配套"?"/套":"/kg"}</span>
-                </div>
-                {canEdit && <button onClick={()=>{setEditPriceKey(k); setEditPriceVal(String(prices[k]));}} className="absolute top-2 right-2 text-[#8A7A55]"><Ic.edit className="w-3.5 h-3.5"/></button>}
-              </div>
+        <SectionCard className="p-5 relative overflow-hidden">
+          <div className="absolute top-3 right-4"><DurianPeeking className="w-[74px] h-[58px]"/></div>
+          <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#4C7A3F] mb-1"><Ic.tag className="w-3.5 h-3.5"/>今日对外卖价牌</div>
+          <div className="text-xl font-extrabold text-[#3A2D24]">门市现售报价</div>
+          <div className="text-[11px] text-[#A79B7B] mt-1 mb-3">只读模式 · 仅限查看门市卖价{!canEdit&&"（收果成本与花销已隐藏）"}</div>
+          <div className="flex gap-1.5 mb-2">
+            {["全部","散称 /kg","盒装 / 配套"].map(c=>(
+              <button key={c} onClick={()=>setPriceCat(c)} className={"px-3.5 h-[34px] rounded-full text-xs font-bold transition "+(priceCat===c?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>
+                {c==="全部"?`全部 (${items.length})`:c}
+              </button>
             ))}
           </div>
-          <button onClick={()=>copyText("小榴莲 今日卖价\n"+keys.map(k=>`${k}: RM${prices[k]}${k==="家庭配套"?"/套":"/kg"}`).join("\n"))}
-            className="w-full mt-4 h-[46px] rounded-2xl bg-[#4C7A3F] text-white font-bold text-sm flex items-center justify-center gap-2 soft">
-            <Ic.copy className="w-4 h-4"/>复制发顾客
+          <button onClick={()=>copyText("小榴莲 今日卖价\n"+items.map(it=>`${it.name}: RM${prices[it.key]}${it.unit}`).join("\n"))}
+            className="h-[36px] px-4 rounded-full bg-[#E4F0E9] text-[#2E7D5B] text-xs font-bold flex items-center gap-1.5">
+            <Ic.copy className="w-3.5 h-3.5"/>复制发顾客
           </button>
-          {canEdit && (
-            <div className="flex gap-2 mt-2">
-              <button onClick={()=>{setNotice({msg:"今日卖价已更新，以新价为准",ts:Date.now(),by:role,prices:{...prices}}); showToast("已通知全员：卖价更新");}}
-                className="flex-1 h-[42px] rounded-xl bg-[#F9F1D4] text-[#8B6E14] text-xs font-bold">📢 通知全员卖价更新</button>
-              <button onClick={()=>{const m=prompt("给员工的通知内容："); if(m&&m.trim()){setNotice({msg:m.trim(),ts:Date.now(),by:role}); showToast("通知已发布");}}} className="flex-1 h-[42px] rounded-xl bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32] text-xs font-bold">发自定义通知</button>
-            </div>
-          )}
         </SectionCard>
+        <div className="space-y-2.5">
+          {shown.map(it=>(
+            <div key={it.key} className={"rounded-[20px] px-4 py-3.5 flex items-center justify-between "+(cardBg[it.key]||"bg-[#F7F1D8]")}>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className={"text-[9px] font-extrabold px-2 py-0.5 rounded-md text-[#3A2D24] "+it.badgeBg}>{it.badge}</span>
+                  <span className="text-sm font-extrabold text-[#3A2D24] truncate">{it.name}</span>
+                </div>
+                <div className="text-[11px] text-[#8A7A55] mt-0.5">{it.desc}</div>
+              </div>
+              <div className="text-right shrink-0 ml-2 flex items-center gap-2">
+                <div className="tnum">
+                  <span className="text-[11px] font-bold text-[#8B6E14]">RM</span>
+                  <span className="text-2xl font-extrabold text-[#8B6E14]">
+                    {editPriceKey===it.key ? (
+                      <input autoFocus value={editPriceVal} onChange={e=>setEditPriceVal(e.target.value)}
+                        onBlur={()=>{const v=parseFloat(editPriceVal); if(v>0){setPrices(p=>({...p,[it.key]:v})); setNotice({msg:"今日卖价已更新，以新价为准",ts:Date.now(),by:role,prices:null});} setEditPriceKey(null);}}
+                        onKeyDown={e=>{if(e.key==="Enter")e.target.blur();}}
+                        className="w-14 text-center rounded-lg border border-[#5B4E32]/30 text-lg mx-1"/>
+                    ) : prices[it.key]}
+                  </span>
+                  <span className="text-[10px] text-[#A79B7B]">{it.unit}</span>
+                </div>
+                {canEdit && <button onClick={()=>{setEditPriceKey(it.key); setEditPriceVal(String(prices[it.key]));}} className="text-[#8A7A55]"><Ic.edit className="w-3.5 h-3.5"/></button>}
+              </div>
+            </div>
+          ))}
+        </div>
+        {canEdit && (
+          <div className="flex gap-2">
+            <button onClick={()=>{setNotice({msg:"今日卖价已更新，以新价为准",ts:Date.now(),by:role,prices:{...prices}}); showToast("已通知全员：卖价更新");}}
+              className="flex-1 h-[42px] rounded-xl bg-[#F9F1D4] text-[#8B6E14] text-xs font-bold">📢 通知全员卖价更新</button>
+            <button onClick={()=>{const m=prompt("给员工的通知内容："); if(m&&m.trim()){setNotice({msg:m.trim(),ts:Date.now(),by:role}); showToast("通知已发布");}}} className="flex-1 h-[42px] rounded-xl bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32] text-xs font-bold">发自定义通知</button>
+          </div>
+        )}
         <SectionCard className="p-4">
-          <div className="text-[11px] font-bold text-[#A79B7B] tracking-wide mb-2">收果单价</div>
+          <div className="text-[11px] font-bold text-[#A79B7B] tracking-wide mb-2">收果单价（内部 · 员工不可见）</div>
           <button onClick={()=>{setGpDraft(JSON.parse(JSON.stringify(gradePrices||{}))); setGpModal(true);}} className="w-full h-[42px] rounded-xl bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32] text-sm font-bold flex items-center justify-center gap-2">
             <Ic.edit className="w-4 h-4"/>调收果价（各品种 · 各等级 RM/kg）
           </button>
