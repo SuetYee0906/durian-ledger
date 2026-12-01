@@ -111,6 +111,7 @@ function App(){
   const [loginEmpPin,setLoginEmpPin] = useState("");
   const [loginEmpErr,setLoginEmpErr] = useState(false);
   const [newOwnerModal,setNewOwnerModal] = useState(false);
+  const [notice,setNotice] = useState(stored?.notice || null); // {msg,ts,by,prices}
   const [gpModal,setGpModal] = useState(false);
   const [gpDraft,setGpDraft] = useState({});
   const [calcLines,setCalcLines] = useState([]);
@@ -208,7 +209,7 @@ function App(){
   const [gpsLoc,setGpsLoc] = useState(stored?.gpsLoc || null); // 档口锚点 {lat,lng}
 
   const showToast = t => { setToast(t); setTimeout(()=>setToast(""),1600); };
-  useEffect(()=>{ saveStore({owners,prices,gradePrices,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session}); },[owners,prices,gradePrices,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session]);
+  useEffect(()=>{ saveStore({owners,prices,gradePrices,notice,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session}); },[owners,prices,gradePrices,notice,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session]);
   const canSee = t => {
     if(!role) return false;
     if(role==="员工") return t==="price"||t==="punch"||t==="calc";
@@ -636,6 +637,13 @@ function App(){
             className="w-full mt-4 h-[46px] rounded-2xl bg-[#4C7A3F] text-white font-bold text-sm flex items-center justify-center gap-2 soft">
             <Ic.copy className="w-4 h-4"/>复制发顾客
           </button>
+          {canEdit && (
+            <div className="flex gap-2 mt-2">
+              <button onClick={()=>{setNotice({msg:"今日卖价已更新，以新价为准",ts:Date.now(),by:role,prices:{...prices}}); showToast("已通知全员：卖价更新");}}
+                className="flex-1 h-[42px] rounded-xl bg-[#F9F1D4] text-[#8B6E14] text-xs font-bold">📢 通知全员卖价更新</button>
+              <button onClick={()=>{const m=prompt("给员工的通知内容："); if(m&&m.trim()){setNotice({msg:m.trim(),ts:Date.now(),by:role}); showToast("通知已发布");}}} className="flex-1 h-[42px] rounded-xl bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32] text-xs font-bold">发自定义通知</button>
+            </div>
+          )}
         </SectionCard>
         <SectionCard className="p-4">
           <div className="text-[11px] font-bold text-[#A79B7B] tracking-wide mb-2">收果单价</div>
