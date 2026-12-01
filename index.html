@@ -155,9 +155,10 @@ function App(){
   const [advances,setAdvances] = useState(stored?.advances || []);
   const [payroll,setPayroll] = useState(stored?.payroll || []);
   const [attStaff,setAttStaff] = useState(null);
+  const [gpsLoc,setGpsLoc] = useState(stored?.gpsLoc || null); // 档口锚点 {lat,lng}
 
   const showToast = t => { setToast(t); setTimeout(()=>setToast(""),1600); };
-  useEffect(()=>{ saveStore({owners,prices,purchases,sales,expenses,staff,attendance,advances,payroll}); },[owners,prices,purchases,sales,expenses,staff,attendance,advances,payroll]);
+  useEffect(()=>{ saveStore({owners,prices,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc}); },[owners,prices,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc]);
 
   const doSetRole = r => {
     setRoleMenu(false);
@@ -230,23 +231,38 @@ function App(){
 
   /* ---------- 考勤 / OT / 薪资 ---------- */
   const nowTime = () => { const d=new Date(); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
-  const todayDate = todayStr();
+  const getPosition = () => new Promise(res=>{
+    if(!navigator.geolocation){ res(null); return; }
+    navigator.geolocation.getCurrentPosition(
+      p=>res({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)}),
+      ()=>res(null), {enableHighAccuracy:true,timeout:8000,maximumAge:30000});
+  });
+  const distM = (a,b) => {
+    if(!a||!b) return null;
+    const R=6371000, dLat=(b.lat-a.lat)*Math.PI/180, dLng=(b.lng-a.lng)*Math.PI/180;
+    const s=Math.sin(dLat/2)**2 + Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)**2;
+    return Math.round(2*R*Math.sqrt(s));
+  };
   const recFor = (sid,date) => attendance.find(a=>a.staffId===sid&&a.date===date);
-  const punch = (sid,type) => {
+  const punch = async (sid,type) => {
+    const pos = await getPosition();
+    if(pos && !gpsLoc){ setGpsLoc({lat:pos.lat,lng:pos.lng}); showToast("已把当前位置存为档口锚点"); }
+    const dist = pos ? distM(pos,gpsLoc||pos) : null;
     const rec = recFor(sid,todayDate);
+    const base = {gps:pos?{lat:pos.lat,lng:pos.lng}:null, dist};
     if(type==="in"){
       if(rec&&rec.in){ showToast("今天已打过上班卡"); return; }
-      if(rec){ setAttendance(as=>as.map(a=>a.staffId===sid&&a.date===todayDate?{...a,in:nowTime()}:a)); }
-      else setAttendance(as=>[...as,{id:uid(),staffId:sid,date:todayDate,in:nowTime(),out:null,ot:0,otReason:"",who:role}]);
-      showToast("上班打卡成功 "+nowTime());
+      if(rec){ setAttendance(as=>as.map(a=>a.staffId===sid&&a.date===todayDate?{...a,in:nowTime(),...base}:a)); }
+      else setAttendance(as=>[...as,{id:uid(),staffId:sid,date:todayDate,in:nowTime(),out:null,ot:0,otReason:"",who:role,...base}]);
+      showToast(dist!==null&&dist>300 ? `上班打卡 ${nowTime()} · 警示：距档口 ${dist}m` : `上班打卡成功 ${nowTime()}${dist!==null?" · 距档口 "+dist+"m":""}`);
     } else {
       if(!rec||!rec.in){ showToast("请先打上班卡"); return; }
       if(rec.out){ showToast("今天已打过下班卡"); return; }
       const [h,m] = rec.in.split(":").map(Number);
       const mins = (new Date().getHours()*60+new Date().getMinutes()) - (h*60+m);
-      const otH = Math.max(0, Math.floor((mins-9*60-60)/30)/2); // 超过9小时在岗部分，每半小时算0.25段->简化：超过9小时后每30分钟=0.5h截断
-      setAttendance(as=>as.map(a=>a.staffId===sid&&a.date===todayDate?{...a,out:nowTime(),otAuto:Math.round(otH*2)/2}:a));
-      showToast(otH>0?`下班打卡成功 ${nowTime()} · 检测到加班约 ${Math.round(otH*2)/2}h，可登记 OT`:"下班打卡成功 "+nowTime());
+      const otH = Math.max(0, Math.floor((mins-9*60-60)/30)/2);
+      setAttendance(as=>as.map(a=>a.staffId===sid&&a.date===todayDate?{...a,out:nowTime(),otAuto:Math.round(otH*2)/2,...base}:a));
+      showToast(otH>0?`下班打卡成功 ${nowTime()} · 检测到加班约 ${Math.round(otH*2)/2}h`:`下班打卡成功 ${nowTime()}${dist!==null?" · 距档口 "+dist+"m":""}`);
     }
   };
   const addOT = (sid,h,reason) => {
@@ -898,6 +914,9 @@ function App(){
                 <span className="tnum font-bold text-[#5B4E32]">{a.date}</span>
                 <span className="tnum text-[#8A7A55]">{a.in} → {a.out||"在岗"}</span>
                 <span className="tnum text-[#9C6414]">{a.ot?("OT "+a.ot+"h"):(a.otAuto>0?"检测+"+a.otAuto+"h":"正常班")}</span>
+                <span className={"text-[10px] tnum "+(a.dist==null?"text-[#B0A47E]":a.dist>300?"text-[#A33B30] font-bold":"text-[#2E7D5B]")}>
+                  {a.dist==null?"无定位":a.dist>300?"⚠"+a.dist+"m":a.dist+"m"}
+                </span>
               </div>
             ))}
           </div>
@@ -963,7 +982,7 @@ function App(){
             </button>
           ))}
         </div>
-        <div className="text-[11px] text-[#A79B7B] px-1">点名字即帮工友打上班卡 · 下班请在下方卡片操作{canPay?" · 仅老板/老板娘可见薪资金额":""}</div>
+        <div className="text-[11px] text-[#A79B7B] px-1">点名字即帮工友打上班卡 · 下班请在下方卡片操作 · 打卡自动记录 GPS 距档口距离（首次打卡自动设档口锚点）</div>
         {staff.map(s=><StaffCard key={s.id} st={s}/>)}
         {canPay && (
           <SectionCard className="p-4">
