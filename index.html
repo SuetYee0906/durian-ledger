@@ -26,7 +26,7 @@
 <body>
 <div id="root"></div>
 <script type="text/babel">
-const {useState,useEffect,useMemo} = React;
+const {useState,useEffect,useMemo,useRef} = React;
 
 /* ---------- 矢量图标（单色线性，替代 emoji） ---------- */
 const Ic = {
@@ -101,6 +101,17 @@ const LS_KEY = "durian_ledger_v1";
 function loadStore(){ try{ const raw=localStorage.getItem(LS_KEY); if(raw) return JSON.parse(raw);}catch(e){} return null; }
 function saveStore(d){ try{ localStorage.setItem(LS_KEY, JSON.stringify(d)); }catch(e){} }
 const stored = loadStore();
+
+/* ---------- Supabase 云端同步 ---------- */
+const SB_URL = "https://whaqvvyxewekahoibukx.supabase.co";
+const SB_KEY = "sb_publishable_g6nbrQ2EyonheN5ViGMY5w_p9hLaNIA";
+const SB_HEADERS = {"apikey": SB_KEY, "Authorization": "Bearer "+SB_KEY, "Content-Type": "application/json", "Prefer": "return=minimal"};
+const SYNC_TABLES = ["settings","purchases","sales","expenses","attendance","advances","payroll","staff"];
+const sbFetch = (path, opts={}) => fetch(SB_URL+"/rest/v1/"+path, {...opts, headers:{...SB_HEADERS,...(opts.headers||{})}});
+const sbUp = async (table,row) => { try{ const r = await sbFetch(table,{method:"POST",body:JSON.stringify([row]),headers:{"Prefer":"resolution=merge-duplicates,return=minimal"}}); return r.ok; }catch(e){ return false; } };
+const sbDel = async (table,id) => { try{ const r = await sbFetch(table+"?id=eq."+id,{method:"DELETE"}); return r.ok; }catch(e){ return false; } };
+const sbSetSetting = async (key,val) => sbUp("settings",{id:key,val});
+const sbDelSetting = async (key) => sbDel("settings",key);
 function todayStr(){
   const d=new Date();
   const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0");
@@ -235,7 +246,59 @@ function App(){
   const [gpsLoc,setGpsLoc] = useState(stored?.gpsLoc || null); // 档口锚点 {lat,lng}
 
   const showToast = t => { setToast(t); setTimeout(()=>setToast(""),1600); };
-  useEffect(()=>{ saveStore({owners,prices,gradePrices,notice,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session}); },[owners,prices,gradePrices,notice,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session]);
+  /* ---------- 云同步状态与逻辑 ---------- */
+  const [cloud,setCloud] = useState("connecting"); // connecting | online | offline
+  const pullCloud = async () => {
+    try{
+      const r = await sbFetch("settings?id=in.(owners,prices,gradePrices,notice,gpsLoc,staff)");
+      if(!r.ok) throw new Error("pull fail");
+      const rows = await r.json();
+      const map = {}; rows.forEach(x=>map[x.id]=x.val);
+      if(map.owners) setOwners(map.owners);
+      if(map.prices) setPrices(map.prices);
+      if(map.gradePrices) setGradePrices(map.gradePrices);
+      if(map.notice) setNotice(map.notice);
+      if(map.gpsLoc) setGpsLoc(map.gpsLoc);
+      if(map.staff) setStaff(map.staff);
+      const pulls = [["purchases",setPurchases],["sales",setSales],["expenses",setExpenses],["attendance",setAttendance],["advances",setAdvances],["payroll",setPayroll]];
+      for(const [tb,setter] of pulls){
+        const rr = await sbFetch(tb+"?select=*&order=id.desc&limit=500");
+        if(rr.ok){ const data = await rr.json(); if(data.length) setter(data.reverse().map(x=>x.val)); }
+      }
+      setCloud("online");
+    }catch(e){ setCloud("offline"); }
+  };
+  useEffect(()=>{ pullCloud(); },[]);
+  /* 每次数据变化：本地保存 + 防抖 1.5s 推云端 */
+  const pushTimer = useRef(null);
+  useEffect(()=>{
+    saveStore({owners,prices,gradePrices,notice,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session});
+    if(cloud!=="online") return;
+    clearTimeout(pushTimer.current);
+    pushTimer.current = setTimeout(async ()=>{
+      await sbSetSetting("owners",owners); await sbSetSetting("prices",prices);
+      await sbSetSetting("gradePrices",gradePrices); await sbSetSetting("gpsLoc",gpsLoc);
+      await sbSetSetting("staff",staff);
+      const sets = [["purchases",purchases],["sales",sales],["expenses",expenses],["attendance",attendance],["advances",advances],["payroll",payroll]];
+      for(const [tb,arr] of sets){ for(const row of arr){ await sbUp(tb,{id:row.id,val:row}); } }
+    },1500);
+  },[owners,prices,gradePrices,notice,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session,cloud]);
+  /* 删除同步：记录当前长度，变短时从云端删除对应 id */
+  const prevLens = useRef({});
+  useEffect(()=>{
+    if(cloud!=="online") return;
+    const sets = {purchases,sales,expenses,attendance,advances,payroll};
+    for(const [tb,arr] of Object.entries(sets)){
+      const prev = prevLens.current[tb];
+      if(prev!==undefined && arr.length<prev){
+        const ids = new Set(arr.map(r=>r.id));
+        (prevList.current[tb]||[]).forEach(r=>{ if(!ids.has(r.id)) sbDel(tb,r.id); });
+      }
+      prevLens.current[tb]=arr.length;
+    }
+    prevList.current = {purchases,sales,expenses,attendance,advances,payroll};
+  },[purchases,sales,expenses,attendance,advances,payroll,cloud]);
+  const prevList = useRef({});
   const canSee = t => {
     if(!role) return false;
     if(role==="员工") return t==="price"||t==="punch"||t==="calc";
@@ -1385,6 +1448,7 @@ function App(){
             </button>
           )}
           <button onClick={logout} className="h-[34px] px-3 rounded-full text-xs font-bold bg-[#3A2D24] text-white flex items-center gap-1.5">
+            <span className={"w-1.5 h-1.5 rounded-full "+(cloud==="online"?"bg-[#8FE388]":cloud==="offline"?"bg-[#FCA5A5]":"bg-[#FDE68A] animate-pulse")}></span>
             {role}<Ic.logout className="w-3.5 h-3.5 opacity-80"/>
           </button>
         </div>
