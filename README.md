@@ -2,9 +2,35 @@
 
 A mobile-first bookkeeping app for a real durian stall in Malaysia — built for **ILMUcode: Jom Bina** hackathon.
 
-Built for someone real: the stall owner currently tracks everything by hand-typing orders into WhatsApp — orchard purchases, retail prices, staff salaries, spending. Nothing adds up, things get lost, and month-end is chaos. This app replaces all of it with one phone app.
-
 **Live demo**: https://suetyee0906.github.io/durian-ledger/
+
+---
+
+## 😩 The problem (what life was like before)
+
+We built this for a real durian stall owner — a friend's boss — whose daily business ran entirely on **WhatsApp hand-typing**:
+
+- **Every sale typed by hand** into WhatsApp messages: "MSW A 4.2kg RM68…", with prices changing daily and no record anyone can trust
+- **Prices everywhere**: retail price vs orchard purchase price (收果价) vs staff-only prices — all kept in the owner's head, so staff had to keep asking, and customers sometimes got quoted yesterday's price
+- **Unpaid purchases forgotten**: orchard owners (园主) deliver fruit on credit; the "unpaid" tally lived in scattered chats and memory — money leaked every month
+- **Chop commissions (导游佣金) never tracked**: tour guides bring busloads of customers and are owed commission per sale — no one remembered who got paid and who's still owed
+- **Staff attendance on paper**: seasonal workers, night unloading shifts, OT hours, salary advances (预支) — all written on scraps, argued about at month-end
+- **No idea if the stall actually made money**: sales were known, but costs, expenses and commissions were never in one place, so "profit" was a feeling, not a number
+
+## ✅ What we built (and what it fixed)
+
+| Before (WhatsApp + memory) | After (小榴莲记账) |
+|---|---|
+| Hand-type every sale in WhatsApp, prices get mistyped | Weigh page: tap grade, punch weight on a big keypad, e-receipt generated and sent to WhatsApp in 2 taps — **zero typing** |
+| Staff must ask the boss for every price | Staff app shows a live **retail price board**; boss updates it once and every staff phone gets a notification banner |
+| Unpaid orchard receipts forgotten | Every receipt has 未付/暂缓/已付 status; Ledger page shows **"unpaid receipts: RM X"** with one-tap mark-paid |
+| Tour-guide Chop commissions lost in chats | Sales force a 散客/带客 choice; guides + commission back-filled later with a TNG-transferred toggle; auto-deducted from profit |
+| Staff salaries argued about at month-end | GPS punch-in, OT logging, salary advances, **auto-computed payslips**, one-tap payout that books itself as an expense |
+| "Profit is a feeling" | Ledger: net profit = Sales − purchase cost − business expenses − Chop commissions, computed live, with spending doughnut chart and unpaid reminders |
+| Boss's data stuck on boss's phone | Supabase cloud sync — staff submits on their phone, boss sees it in seconds; works offline and syncs later |
+| One phone for everyone = privacy leaks | Role-based PIN logins: staff sees retail prices + own payslip only; Manager sees attendance but no RM amounts; costs invisible below Boss level |
+
+**One line**: For a durian stall owner drowning in WhatsApp hand-typed orders, 小榴莲记账 turns weighing, selling, staff pay and profit into three taps each — with proof, not memory.
 
 ---
 
