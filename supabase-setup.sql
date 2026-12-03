@@ -1,7 +1,4 @@
--- 小榴莲记账 · 建表 SQL
--- 在 Supabase 左侧 SQL Editor 粘贴全部内容，点 Run 一次即可
-
--- 统一表结构：每行 = {id 主键, val JSONB 数据本体}
+-- Unified table structure: each row = {id: primary key, val: JSONB data payload}
 create table if not exists settings   (id text primary key, val jsonb);
 create table if not exists purchases  (id text primary key, val jsonb);
 create table if not exists sales      (id text primary key, val jsonb);
@@ -11,7 +8,7 @@ create table if not exists advances   (id text primary key, val jsonb);
 create table if not exists payroll    (id text primary key, val jsonb);
 create table if not exists staff      (id text primary key, val jsonb);
 
--- 开放 anon 读写（档口内部工具，配合 App 内 PIN 权限；生产版建议换 Supabase Auth）
+-- Enable anonymous read/write access (for internal tools; paired with PIN-based permissions within the app. For production, switching to Supabase Auth is recommended.)
 alter table settings   enable row level security;
 alter table purchases  enable row level security;
 alter table sales      enable row level security;
