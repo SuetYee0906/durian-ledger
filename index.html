@@ -1103,19 +1103,51 @@ if(loginEmp){
         </div>
       );
     }
+    const mgmtRoles = [
+      {r:"老板",   label:t("boss"),       desc:t("bossDesc"), icon:Ic.lock,   bg:"bg-[#FBEADF]", fg:"text-[#C05A2E]"},
+      {r:"老板娘", label:t("accountant"), desc:t("accDesc"),  icon:Ic.wallet, bg:"bg-[#EAF3DF]", fg:"text-[#4C7A3F]"},
+      {r:"Manager",label:t("manager"),    desc:t("mgrDesc"),  icon:Ic.scale,  bg:"bg-[#FDF3D3]", fg:"text-[#A47A12]"},
+    ];
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-6">
-        <DurianPeeking className="w-32 h-28 mb-2"/>
-        <div className="text-xl font-extrabold text-[#3A2D24] mb-1">Durian Ledger</div>
-        <div className="text-xs text-[#A79B7B] mb-4">小榴莲记账</div>
-        <div className="mb-6"><LangSwitcher/></div>
-        <div className="grid grid-cols-2 gap-3 w-full max-w-[320px]">
-          {ROLES.filter(r=>r!=="员工").map(r=>(<button key={r} onClick={()=>setPinTarget(r)} className="h-[64px] rounded-2xl bg-[#FFFDF8] border border-[#EDE3CC] text-sm font-bold text-[#3A2D24] soft active:bg-[#EDE3CC]">{r==="老板"?t("boss"):r==="老板娘"?t("accountant"):t("manager")}</button>))}
-          <button onClick={()=>setLoginEmp("pick")} className="h-[64px] rounded-2xl bg-[#FFFDF8] border border-[#EDE3CC] text-sm font-bold text-[#3A2D24] soft active:bg-[#EDE3CC] col-span-2">{t("staff")}</button>
-        </div>
-        <div className="mt-6 text-[10px] text-[#B0A47E]">{cloud==="online"?t("cloudOnline"):cloud==="offline"?t("cloudOffline"):t("cloudConnecting")}
+      <div className="min-h-screen max-w-[440px] mx-auto flex flex-col px-5 pt-5 pb-6">
+        <div className="flex justify-end"><LangSwitcher/></div>
 
-</div>
+        <div className="flex flex-col items-center text-center mt-4 mb-7">
+          <div className="w-28 h-28 rounded-full bg-[#F3E7C6] flex items-end justify-center overflow-hidden mb-3">
+            <DurianPeeking className="w-28 h-24"/>
+          </div>
+          <div className="text-2xl font-extrabold text-[#3A2D24] leading-tight">小榴莲记账</div>
+          <div className="text-sm font-bold text-[#8A7A55]">Durian Ledger</div>
+          <div className="text-xs text-[#A79B7B] mt-2">{t("tagline")}</div>
+        </div>
+
+        <button onClick={()=>setLoginEmp("pick")} className="w-full rounded-3xl bg-[#C05A2E] text-white p-4 flex items-center gap-3 shadow-[0_8px_20px_rgba(192,90,46,.25)] active:scale-[.98] transition">
+          <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center"><Ic.user className="w-6 h-6"/></div>
+          <div className="flex-1 text-left">
+            <div className="text-base font-extrabold">{t("staff")}</div>
+            <div className="text-[11px] text-white/80">{t("staffDesc")}</div>
+          </div>
+          <Ic.chev className="w-5 h-5 text-white/80"/>
+        </button>
+
+        <div className="text-[11px] font-bold text-[#A79B7B] uppercase tracking-wide mt-6 mb-2 px-1">{t("mgmtLogin")}</div>
+        <div className="bg-[#FFFDF8] border border-[#EDE3CC] rounded-3xl divide-y divide-[#F1E9D6] soft overflow-hidden">
+          {mgmtRoles.map(x=>{ const Icon=x.icon; return (
+            <button key={x.r} onClick={()=>setPinTarget(x.r)} className="w-full px-4 py-3.5 flex items-center gap-3 active:bg-[#F6EEDB] text-left">
+              <div className={"w-10 h-10 rounded-xl flex items-center justify-center "+x.bg+" "+x.fg}><Icon className="w-5 h-5"/></div>
+              <div className="flex-1">
+                <div className="text-sm font-bold text-[#3A2D24]">{x.label}</div>
+                <div className="text-[11px] text-[#A79B7B]">{x.desc}</div>
+              </div>
+              <Ic.chev className="w-4 h-4 text-[#C9BC98]"/>
+            </button>
+          );})}
+        </div>
+
+        <div className="mt-auto pt-8 flex items-center justify-center gap-1.5 text-[11px] text-[#A79B7B]">
+          <span className={"w-2 h-2 rounded-full "+(cloud==="online"?"bg-[#4C7A3F]":cloud==="offline"?"bg-[#C9BC98]":"bg-[#E0A93B] animate-pulse")}></span>
+          {cloud==="online"?t("cloudOnline"):cloud==="offline"?t("cloudOffline"):t("cloudConnecting")}
+        </div>
       </div>
     );
   }
@@ -1128,7 +1160,7 @@ if(loginEmp){
     {key:"exports", icon:Ic.truck},
     {key:"dailyclose", icon:Ic.clock},
     {key:"expense", icon:Ic.wallet},
-    {key:"ledger", icon:Ic.chart},
+    {key:"ledger", icon:Ic.donut},
     {key:"punch", icon:Ic.clock},
     {key:"calc", icon:Ic.receipt},
     {key:"settings", icon:Ic.lock},
@@ -1165,15 +1197,37 @@ if(loginEmp){
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 z-40 max-w-[440px] mx-auto">
-        <div className="bg-[#FFFDF8] border-t border-[#EDE3CC] flex overflow-x-auto noscroll">
-          {tabs.map(x=>{ const Icon = x.icon; return (
-            <button key={x.key} onClick={()=>goTab(x.key)} className={"shrink-0 flex-1 min-w-[64px] flex flex-col items-center justify-center py-2 gap-0.5 "+(tab===x.key?"text-[#C05A2E]":"text-[#B0A47E]")}>
+        <div className="bg-[#FFFDF8] border-t border-[#EDE3CC] flex pb-[env(safe-area-inset-bottom)]">
+          {mainTabs.map(x=>{ const Icon = x.icon; const on = tab===x.key; return (
+            <button key={x.key} onClick={()=>goTab(x.key)} className={"flex-1 flex flex-col items-center justify-center py-2 gap-0.5 "+(on?"text-[#C05A2E]":"text-[#B0A47E]")}>
               <Icon className="w-5 h-5"/>
-              <span className="text-[9px] font-bold">{t(x.key)}</span>
+              <span className="text-[10px] font-bold">{t(x.key)}</span>
             </button>
           );})}
+          {moreTabs.length>0 && (
+            <button onClick={()=>setMoreOpen(true)} className={"flex-1 flex flex-col items-center justify-center py-2 gap-0.5 "+(moreActive?"text-[#C05A2E]":"text-[#B0A47E]")}>
+              <Ic.grid className="w-5 h-5"/>
+              <span className="text-[10px] font-bold">{moreActive ? t(tab) : t("more")}</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {moreOpen && (
+        <div className="fixed inset-0 z-50 bg-[#3A2D24]/30 flex items-end justify-center" onClick={()=>setMoreOpen(false)}>
+          <div className="sheetup w-full max-w-[440px] bg-[#FFFDF8] rounded-t-3xl px-4 pt-3 pb-8" onClick={e=>e.stopPropagation()}>
+            <div className="w-10 h-1 rounded-full bg-[#EDE3CC] mx-auto mb-4"></div>
+            <div className="grid grid-cols-4 gap-2">
+              {moreTabs.map(x=>{ const Icon = x.icon; const on = tab===x.key; return (
+                <button key={x.key} onClick={()=>{ goTab(x.key); setMoreOpen(false); }} className={"flex flex-col items-center gap-1.5 py-3 rounded-2xl "+(on?"bg-[#FBEADF] text-[#C05A2E]":"text-[#3A2D24] active:bg-[#F6EEDB]")}>
+                  <Icon className="w-6 h-6"/>
+                  <span className="text-[11px] font-bold">{t(x.key)}</span>
+                </button>
+              );})}
+            </div>
+          </div>
+        </div>
+      )}
         {tab==="settings" && (
       <SectionCard className="p-5 text-center">
         <div className="text-sm font-extrabold text-[#3A2D24] mb-1">Scan to use</div>
