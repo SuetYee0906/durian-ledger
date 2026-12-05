@@ -41,7 +41,7 @@ The app opens on a login page. Pick a role, enter its PIN:
 | Role | PIN | What they see |
 |---|---|---|
 | **老板 (Boss)** | `8888` | Everything — costs, profits, salaries, expenses |
-| **老板娘 (Boss's Wife)** | `6666` | Same financial access as Boss |
+| **会计（Accountant)** | `6666` | Same financial access as Boss |
 | **Manager** | `1111` | Weighing, receipts, prices, staff attendance — **no RM amounts, no expenses** |
 | **员工 (Staff)** | pick your name from the list, then personal PIN | Retail prices only + own attendance/OT/payslip + sales calculator |
 
@@ -106,9 +106,6 @@ Single-file React app (no build step) + Tailwind CDN + Supabase REST (plain `fet
 
 Without steps 1–3 the app still works fully offline on each device.
 
-## 👥 Team
-
-Built by [@SuetYee0906](https://github.com/SuetYee0906) & [@SuetYee03](https://github.com/SuetYee03) — for a real durian stall owner who used to hand-type every sale into WhatsApp.
 
 ## 🏆 ILMUcode: Jom Bina
 
