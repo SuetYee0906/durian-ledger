@@ -376,7 +376,7 @@ function App(){
     }catch(e){ setCloud("offline"); }
   };
   useEffect(()=>{ pullCloud(); },[]);
-  useEffect(()=>{ if(!session){ try{ const qr=window.qrcode(0,'M'); qr.addData(location.origin+location.pathname); qr.make(); const box=document.getElementById('qr-box'); if(box) box.innerHTML=qr.createSvgTag({cellSize:4,margin:2,scalable:true}); }catch(e){} } },[session]);
+  useEffect(()=>{ const render=()=>{ try{ const qr=window.qrcode(0,'M'); qr.addData(location.origin+location.pathname); qr.make(); const box=document.getElementById('qr-box'); if(box&&!box.hasChildNodes()) box.innerHTML=qr.createSvgTag({cellSize:4,margin:2,scalable:true}); }catch(e){} }; render(); const tm=setTimeout(render,300); return ()=>clearTimeout(tm); },[session,tab]);
 
   const pushTimer = useRef(null);
   useEffect(()=>{
