@@ -1,3 +1,13 @@
+aDDIN//
+
+create table if not exists exports (id text primary key, val jsonb);
+alter table exports enable row level security;
+do $$ begin
+  if not exists (select 1 from pg_policies where tablename='exports' and policyname='anon all exports') then
+    create policy "anon all exports" on exports for all to anon using (true) with check (true);
+  end if;
+end $$;
+
 -- Unified table structure: each row = {id: primary key, val: JSONB data payload}
 create table if not exists settings   (id text primary key, val jsonb);
 create table if not exists purchases  (id text primary key, val jsonb);
