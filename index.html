@@ -1160,24 +1160,10 @@ if(loginEmp){
           );})}
         </div>
       </div>
-
-      {docModal && <DocSheet doc={docModal} onClose={()=>setDocModal(null)}/>}
-      {docView && <DocSheet doc={docView} onClose={()=>setDocView(null)}/>}
-      {chopModal && <ChopSheet sale={chopModal} onClose={()=>setChopModal(null)}/>}
-      {newOwnerModal && (<Sheet title={t("addOwner")} onClose={()=>setNewOwnerModal(false)}><input value={ownerInput} onChange={e=>setOwnerInput(e.target.value)} placeholder={t("ownerId")} className="w-full h-[46px] border border-[#EDE3CC] rounded-xl px-4 mb-3 bg-[#FAF4E4]"/><button onClick={addOwner} className="w-full h-[46px] rounded-2xl bg-[#4C7A3F] text-white font-bold">{t("save")}</button></Sheet>)}
-      {toast && (<div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-[#3A2D24] text-white text-sm px-4 py-2 rounded-full pop">{toast}</div>)}
-    </div>
-  );
-}
-
-ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
-</script>
-</body>
-</html
-      {/* QR: scan to open (stall poster) */}
+        {tab==="settings" && (
       <SectionCard className="p-5 text-center">
         <div className="text-sm font-extrabold text-[#3A2D24] mb-1">Scan to use</div>
-        <div className="text-[11px] text-[#A79B7B] mb-3">员工/老板手机扫码直接打开 · 贴在档口</div>
+        <div className="text-[11px] text-[#A79B7B] mb-3">{"员工/老板手机扫码直接打开 · 贴在档口"}</div>
         <div id="qr-box" className="inline-block bg-white rounded-2xl p-3 border border-[#EDE3CC]"></div>
         <div className="flex gap-2 mt-3">
           <button onClick={()=>{
@@ -1196,4 +1182,18 @@ ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
           }} className="flex-1 h-[40px] rounded-xl bg-[#FAF4E4] border border-[#EDE3CC] text-xs font-bold text-[#5B4E32]">💾 PNG</button>
         </div>
       </SectionCard>
->
+        )}
+
+      {docModal && <DocSheet doc={docModal} onClose={()=>setDocModal(null)}/>}
+      {docView && <DocSheet doc={docView} onClose={()=>setDocView(null)}/>}
+      {chopModal && <ChopSheet sale={chopModal} onClose={()=>setChopModal(null)}/>}
+      {newOwnerModal && (<Sheet title={t("addOwner")} onClose={()=>setNewOwnerModal(false)}><input value={ownerInput} onChange={e=>setOwnerInput(e.target.value)} placeholder={t("ownerId")} className="w-full h-[46px] border border-[#EDE3CC] rounded-xl px-4 mb-3 bg-[#FAF4E4]"/><button onClick={addOwner} className="w-full h-[46px] rounded-2xl bg-[#4C7A3F] text-white font-bold">{t("save")}</button></Sheet>)}
+      {toast && (<div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-[#3A2D24] text-white text-sm px-4 py-2 rounded-full pop">{toast}</div>)}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html
