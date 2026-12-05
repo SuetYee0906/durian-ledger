@@ -1165,6 +1165,10 @@ if(loginEmp){
     {key:"calc", icon:Ic.receipt},
     {key:"settings", icon:Ic.lock},
   ].filter(x=>canSee(x.key));
+  const PRIMARY = role==="员工" ? ["calc","price","punch"] : ["weigh","price","flow","ledger"];
+  const mainTabs = tabs.filter(x=>PRIMARY.includes(x.key));
+  const moreTabs = tabs.filter(x=>!PRIMARY.includes(x.key));
+  const moreActive = moreTabs.some(x=>x.key===tab);
 
   return (
     <div className="min-h-screen max-w-[440px] mx-auto pb-24">
