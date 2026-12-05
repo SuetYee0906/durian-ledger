@@ -24,6 +24,7 @@
   .pop{animation:pop .16s ease-out}
   .blur-mask{filter:blur(6px);transition:filter .2s}
   .soft{box-shadow:0 2px 10px rgba(58,45,36,.04)}
+  #qr-box svg{width:180px;height:180px;display:block;}
 </style>
 </head>
 <body>
@@ -1091,7 +1092,7 @@ function App(){
             <button onClick={()=>{
               const svg = document.getElementById('qr-box')?.innerHTML||'';
               const w = window.open('','_blank','width=420,height=560');
-              w.document.write('<html><head><title>Durian Ledger QR</title><style>body{font-family:system-ui;text-align:center;padding:30px;}h2{margin:4px 0;}img,svg{width:260px;height:260px;}</style></head><body><h2>🍈 小榴莲记账</h2><p>Scan to open</p>'+svg+'<p style="font-size:12px;color:#888">'+location.origin+location.pathname+'</p></body></html>');
+              w.document.write('<html><head><title>Durian Ledger QR</title><style>body{font-family:system-ui;text-align:center;padding:30px;}h2{margin:4px 0;}#qr svg{width:260px;height:260px;display:block;margin:0 auto;}</style></head><body><h2>🍈 小榴莲记账</h2><p>Scan to open</p><div id="qr">'+svg+'</div><p style="font-size:12px;color:#888">'+location.origin+location.pathname+'</p></body></html>');
               w.document.close(); setTimeout(()=>{try{w.print();}catch(e){}},400);
             }} className="flex-1 h-[40px] rounded-xl bg-[#FAF4E4] border border-[#EDE3CC] text-xs font-bold text-[#5B4E32]">🖨️ Print</button>
             <button onClick={()=>{
