@@ -1038,7 +1038,6 @@ function App(){
             </div>
           </div>
           <div className="text-[10px] text-[#B0A47B] mb-2">日薪制算法：月薪 = 出勤天数 × 日薪 + OT小时 × 加班费 − 预支</div>
-          </div>
           <button onClick={addEmployee} className="w-full h-[46px] rounded-2xl bg-[#4C7A3F] text-white font-bold text-sm">{t("addStaff")}</button>
         </SectionCard>
         {pwTarget && (<Sheet title={t("changePw")} onClose={()=>setPwTarget(null)}><input value={pwVal} onChange={e=>setPwVal(e.target.value)} placeholder={t("changePw")} className="w-full h-[46px] border border-[#EDE3CC] rounded-xl px-4 mb-3 text-base bg-[#FAF4E4] tnum" autoFocus/><button onClick={changePw} className="w-full h-[46px] rounded-2xl bg-[#C05A2E] text-white font-bold text-sm">{t("save")}</button></Sheet>)}
