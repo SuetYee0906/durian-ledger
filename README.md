@@ -43,7 +43,9 @@ The app opens on a login page. Pick a role, enter its PIN:
 | **老板 (Boss)** | `8888` | Everything — costs, profits, salaries, expenses |
 | **老板娘 (Boss's Wife)** | `6666` | Same financial access as Boss |
 | **Manager** | `1111` | Weighing, receipts, prices, staff attendance — **no RM amounts, no expenses** |
-| **员工 (Staff)** | pick a name, then personal PIN | Retail prices only + own attendance/OT/payslip |
+| **员工 (Staff)** | pick your name from the list, then personal PIN | Retail prices only + own attendance/OT/payslip + sales calculator |
+
+Bosses can change any PIN and add new staff anytime in **设置 (Settings)** page (Boss-only).
 
 Demo staff accounts (name → PIN):
 
@@ -78,7 +80,10 @@ Demo staff accounts (name → PIN):
 - **Notifications**: boss publishes price updates / custom notices → staff phones show a banner
 - **Privacy mask (打码)**: blurs owner codes and bank details for screenshots
 - **Cloud sync (Supabase)**: offline-first (localStorage fallback), debounced push, pull on launch, delete sync
-- **Data export, trilingual UI (EN/BM/中文), unpaid-debt tracker, daily closing report** — contributed features
+- **QR scan-to-open**: login page QR card + printable poster (like FoodPanda table QR) — staff/evaluators scan and land directly on the app; PNG download & print built in
+- **Boss settings page**: change any role/staff PIN, add new staff (name, job, daily rate, OT rate, PIN) — no code needed
+- **Trilingual UI (中文/English/BM)** with one-tap switch on every screen
+- **Data export, unpaid-debt tracker, daily closing report** — contributed features
 
 ## 🏗 Tech
 
@@ -91,7 +96,11 @@ Single-file React app (no build step) + Tailwind CDN + Supabase REST (plain `fet
 ### Setup (cloud sync)
 
 1. Create a free Supabase project (region: Singapore)
-2. In **SQL Editor**, run [`supabase-setup.sql`](./supabase-setup.sql)
+2. In **SQL Editor**, run [`supabase-setup.sql`](./supabase-setup.sql), then also run:
+   ```sql
+   grant select, insert, update, delete on all tables in schema public to anon;
+   ```
+   (RLS policies alone are not enough — tables also need the GRANT, otherwise the app shows "Offline")
 3. Set `SB_URL` and `SB_KEY` at the top of the `<script type="text/babel">` block in `index.html` to your project URL + publishable key
 4. Deploy: any static host (we use GitHub Pages)
 
