@@ -738,7 +738,7 @@ function App(){
       img.src = fr.result; };
     fr.readAsDataURL(file);
   });
-  const isDate = s => typeof s==="string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && s<=todayStr();
+  const isDate = s => typeof s==="string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && s<=todayStr() && (Date.parse(todayStr())-Date.parse(s))/86400000<=90;
   const aiFail = e => showToast(L3("AI 读取失败，请手动填写","AI couldn't read it — please fill in manually","AI gagal membaca — sila isi sendiri")+(e&&e.message?" · "+String(e.message).slice(0,40):""));
   const confLabel = c => c==="high"?L3("高","high","tinggi"):c==="low"?L3("低","low","rendah"):L3("中","medium","sederhana");
   const EXP_CATS = ["Wifi","Water","Phone","NSK","CCTV","Staff","Fuel","Home","Other"];
@@ -746,7 +746,7 @@ function App(){
   const scanExpense = async file => {
     if(!file) return; setAiBusy("expense"); setAiNote(null);
     try{
-      const r = await aiCall({task:"receipt",kind:"expense",image:await shrinkImage(file)});
+      const r = await aiCall({task:"receipt",kind:"expense",today:todayStr(),image:await shrinkImage(file)});
       const total = Number(r.total);
       if(total>0) setExpAmt(String(Math.round(total*100)/100));
       if(EXP_CATS.includes(r.category) && r.category!=="Other"){ setExpCat(r.category); setExpOther(""); }
@@ -761,7 +761,7 @@ function App(){
     if(!file) return; setAiBusy("purchase"); setAiNote(null);
     try{
       const codes = ALL_VARS.map(x=>x[0]);
-      const r = await aiCall({task:"receipt",kind:"purchase",image:await shrinkImage(file),varieties:codes,grades:GRADE_LIST});
+      const r = await aiCall({task:"receipt",kind:"purchase",today:todayStr(),image:await shrinkImage(file),varieties:codes,grades:GRADE_LIST});
       const items = (Array.isArray(r.items)?r.items:[]).map(i=>({v:String(i.variety||"").toUpperCase(),g:String(i.grade||"").toUpperCase(),kg:Math.round(Number(i.kg)*100)/100,price:Number(i.price)}))
         .filter(i=>codes.includes(i.v) && GRADE_LIST.includes(i.g) && i.kg>0);
       if(!items.length){ showToast(L3("单据上没读到可用的品种/等级/kg","No usable variety/grade/kg found","Tiada varieti/gred/kg dikesan")); return; }
