@@ -104,6 +104,7 @@ const DurianPeeking = ({locked=false, className="w-20 h-16"}) => (
 
 /* ================= CONSTANTS ================= */
 const ROLE_PIN = {"老板":"8888","老板娘":"6666","Manager":"1111"};
+const GRADE_LIST = ["A","B","C","2C","3C","F","Z","ZZ"];
 const ROLES = ["老板","老板娘","Manager","员工"];
 const MONTHS = (()=>{ const out=[]; const d=new Date(); for(let i=0;i<12;i++){ const x=new Date(d.getFullYear(),d.getMonth()-i,1); out.push(`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}`); } return out; })();
 const fmt = n => (Math.round(n*100)/100).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -115,7 +116,7 @@ const LANGS = [{code:"zh",label:"中文"},{code:"en",label:"English"},{code:"ms"
 const T = {
   zh:{
     /* nav */
-    weigh:"称重",price:"卖价",flow:"流水",expense:"开销",ledger:"总账",punch:"打卡",calc:"计算器",exports:"出口中国",dailyclose:"日报",settings:"设置",more:"更多",image:"上传照片",priceUpdated:"今日卖价已更新",view:"查看",tagline:"称重、卖货、发薪，三下搞定",mgmtLogin:"管理层登录",staffDesc:"看卖价 · 开单 · 打卡",bossDesc:"全部权限 · 利润 · 薪资",accDesc:"账目 · 开销 · 报表",mgrDesc:"称重 · 收据 · 考勤",
+    weigh:"称重",price:"卖价",flow:"流水",expense:"开销",ledger:"总账",punch:"打卡",calc:"计算器",exports:"出口中国",dailyclose:"日报",addVariety:"添加品种",varCode:"品种代号（如 XO）",varName:"名称（如 XO 榴莲）",delVariety:"删除这个品种？",varExists:"这个代号已经有了",addItem:"添加卖价项目",itemName:"名称（如 MSW C 或 礼盒）",itemPrice:"价格 RM",perKg:"每公斤",perSet:"每盒/套",delItem:"删除这个项目？",deleted:"已删除",added:"已添加",buyprice:"收购价表",buyPriceHint:"点任何价格即可修改，称重页会自动用新价格",settings:"设置",more:"更多",image:"上传照片",priceUpdated:"今日卖价已更新",view:"查看",tagline:"称重、卖货、发薪，三下搞定",mgmtLogin:"管理层登录",staffDesc:"看卖价 · 开单 · 打卡",bossDesc:"全部权限 · 利润 · 薪资",accDesc:"账目 · 开销 · 报表",mgrDesc:"称重 · 收据 · 考勤",
     /* common */
     sold:"已售",profit:"利润",unpaid:"未收",search:"搜索",customer:"客户名",location:"地点",sumBox:"箱数",sumPrice:"总价",delivered:"已送达",
     save:"保存",cancel:"取消",confirm:"确认",back:"返回",close:"关闭",delete:"删除",add:"加入",total:"合计",note:"备注",
@@ -124,11 +125,11 @@ const T = {
     /* login */
     login:"登录",logout:"退出",enterPin:"输入 PIN 解锁",empPin:"员工 PIN 登录",pinError:"PIN 错误",cloudOnline:"已连接",cloudOffline:"离线",cloudConnecting:"连接中…",
     /* weigh page */
-    ownerId:"园主编号",variety:"品种",weighKg:"称重 KG",addToBill:"加入本单",liveReceipt:"实时小票",emptyBill:"还没有加入称重明细",
+    ownerId:"园主编号",variety:"品种",buyPriceLbl:"收购价 RM/kg",editBuyPrice:"改收购价",doneEdit:"完成",tapToEdit:"点等级输入新收购价",enterBuyPrice:"输入新的收购价 (RM/kg)：",buyPriceSaved:"收购价已更新",weighKg:"称重 KG",addToBill:"加入本单",liveReceipt:"实时小票",emptyBill:"还没有加入称重明细",
     billTotalKg:"总重",payLater:"先记未付",payNow:"已付 DuitNow",genReceipt:"生成电子单据",addOwner:"新增园主",ownerExists:"编号已存在",ownerAdded:"已新增园主",ownerSwitched:"已切换园主，旧明细已清空",
     enterWeight:"请输入重量",emptyBillToast:"小票为空",addedToBill:"已加入",
     /* price page */
-    todayPrices:"今日对外卖价牌",retailPrice:"门市现售报价",readOnly:"只读模式 · 仅限查看门市卖价",all:"全部",loose:"散称",boxed:"盒装",copyForCustomer:"复制发顾客",copied:"已复制",
+    todayPrices:"今日对外卖价牌",autoPrice:"自动",selltable:"卖价表",pickVar:"选择要卖的品种（灰色=已经在卖价表）",allVarsAdded:"所有品种都已经在卖价表了",removeVarSell:"从卖价表移除这个品种？",pickBoard:"选顾客看到的",pickHint:"点格子选择要显示在卖价页给顾客看的（有 👁 的会显示）",editMode:"改价",sellPriceSaved:"卖价已更新",sellHint:"点价格可修改 · 灰色=还没设，自动用收购价+RM25",otherItems:"盒装 / 其他",retailPrice:"门市现售报价",readOnly:"只读模式 · 仅限查看门市卖价",all:"全部",loose:"散称",boxed:"盒装",copyForCustomer:"复制发顾客",copied:"已复制",
     /* flow page */
     receipts:"收果单据",salesChop:"卖出 & Chop",newSale:"新卖出记录",saleAmt:"卖出 RM",channel:"渠道",saleVariety:"品种",
     walkin:"散客 · 无Chop",guided:"带客 · 要Chop",mustChooseChop:"必须先选：散客·无Chop 或 带客·要Chop",saveSale:"保存卖出记录",saleSaved:"已保存卖出记录",
@@ -159,15 +160,15 @@ const T = {
     managerBlocked:"总账仅老板和会计可看",resetData:"重置示例数据",resetDone:"数据已清空 · 刷新页面将重新载入示例数据",
   },
   en:{
-    weigh:"Weigh",price:"Prices",flow:"Flow",expense:"Expenses",ledger:"Ledger",punch:"Clock",calc:"Calc",exports:"Export CN",dailyclose:"Daily",settings:"Settings",more:"More",image:"Upload photo",priceUpdated:"Prices updated today",view:"View",tagline:"Weigh, sell, pay staff — in three taps",mgmtLogin:"Management",staffDesc:"Prices · Sell · Clock in",bossDesc:"Full access · Profit · Payroll",accDesc:"Accounts · Expenses · Reports",mgrDesc:"Weighing · Receipts · Attendance",
+    weigh:"Weigh",price:"Prices",flow:"Flow",expense:"Expenses",ledger:"Ledger",punch:"Clock",calc:"Calc",exports:"Export CN",dailyclose:"Daily",addVariety:"Add variety",varCode:"Code (e.g. XO)",varName:"Name (e.g. XO durian)",delVariety:"Delete this variety?",varExists:"Code already exists",addItem:"Add price item",itemName:"Name (e.g. MSW C or Gift box)",itemPrice:"Price RM",perKg:"Per kg",perSet:"Per box/set",delItem:"Delete this item?",deleted:"Deleted",added:"Added",buyprice:"Buy prices",buyPriceHint:"Tap any price to edit; the weigh page uses it right away",settings:"Settings",more:"More",image:"Upload photo",priceUpdated:"Prices updated today",view:"View",tagline:"Weigh, sell, pay staff — in three taps",mgmtLogin:"Management",staffDesc:"Prices · Sell · Clock in",bossDesc:"Full access · Profit · Payroll",accDesc:"Accounts · Expenses · Reports",mgrDesc:"Weighing · Receipts · Attendance",
     sold:"Sold",profit:"Profit",unpaid:"Unpaid",search:"Search",customer:"Customer",location:"Location",sumBox:"Boxes",sumPrice:"Total",delivered:"Delivered",
     save:"Save",cancel:"Cancel",confirm:"Confirm",back:"Back",close:"Close",delete:"Delete",add:"Add",total:"Total",note:"Note",
     boss:"Boss",accountant:"Accountant",manager:"Manager",staff:"Staff",welcome:"Welcome",
     login:"Login",logout:"Logout",enterPin:"Enter PIN to unlock",empPin:"Staff PIN login",pinError:"Wrong PIN",cloudOnline:"Connected",cloudOffline:"Offline",cloudConnecting:"Connecting…",
-    ownerId:"Owner ID",variety:"Variety",weighKg:"Weight KG",addToBill:"Add to bill",liveReceipt:"Live receipt",emptyBill:"No items yet",
+    ownerId:"Owner ID",variety:"Variety",buyPriceLbl:"Purchase price RM/kg",editBuyPrice:"Edit price",doneEdit:"Done",tapToEdit:"Tap a grade to set new purchase price",enterBuyPrice:"New purchase price (RM/kg):",buyPriceSaved:"Purchase price updated",weighKg:"Weight KG",addToBill:"Add to bill",liveReceipt:"Live receipt",emptyBill:"No items yet",
     billTotalKg:"Total",payLater:"Record unpaid",payNow:"Paid DuitNow",genReceipt:"Generate receipt",addOwner:"Add owner",ownerExists:"ID exists",ownerAdded:"Owner added",ownerSwitched:"Owner switched, old items cleared",
     enterWeight:"Enter weight",emptyBillToast:"Bill is empty",addedToBill:"Added",
-    todayPrices:"Today's selling prices",retailPrice:"Shop retail prices",readOnly:"Read-only · selling prices only",all:"All",loose:"Loose",boxed:"Boxed",copyForCustomer:"Copy for customer",copied:"Copied",
+    todayPrices:"Today's selling prices",autoPrice:"auto",sellPriceSaved:"Selling price updated",selltable:"Sell prices",pickVar:"Choose a variety to sell (grey = already added)",allVarsAdded:"All varieties are already added",removeVarSell:"Remove this variety from sell prices?",pickBoard:"Pick for customers",pickHint:"Tap cells to choose what shows on the price board (👁 = shown)",editMode:"Edit",sellHint:"Tap a price to edit · grey = not set, uses buy price + RM25",otherItems:"Boxed / other",retailPrice:"Shop retail prices",readOnly:"Read-only · selling prices only",all:"All",loose:"Loose",boxed:"Boxed",copyForCustomer:"Copy for customer",copied:"Copied",
     receipts:"Receipts",salesChop:"Sales & Chop",newSale:"New sale",saleAmt:"Amount RM",channel:"Channel",saleVariety:"Variety",
     walkin:"Walk-in · No Chop",guided:"Guided · Chop",mustChooseChop:"Must choose: Walk-in or Guided",saveSale:"Save sale",saleSaved:"Sale saved",
     allFilter:"All",staffSubmit:"Staff submitted",mine:"Mine",markPaid:"Mark paid",openReceipt:"Open receipt",paid:"Paid",pending:"Unpaid",hold:"On hold",
@@ -189,15 +190,15 @@ const T = {
     managerBlocked:"Ledger visible to Boss and Accountant only",resetData:"Reset demo data",resetDone:"Data cleared · refresh to reload demo data",
   },
   ms:{
-    weigh:"Timbang",price:"Harga",flow:"Aliran",expense:"Belanja",ledger:"Lejar",punch:"Clock",calc:"Kalkulator",exports:"Eksport CN",dailyclose:"Harian",settings:"Tetapan",more:"Lagi",image:"Muat naik foto",priceUpdated:"Harga hari ini dikemas kini",view:"Lihat",tagline:"Timbang, jual, bayar gaji — tiga tekan",mgmtLogin:"Pengurusan",staffDesc:"Harga · Jual · Punch-in",bossDesc:"Akses penuh · Untung · Gaji",accDesc:"Akaun · Belanja · Laporan",mgrDesc:"Timbang · Resit · Kehadiran",
+    weigh:"Timbang",price:"Harga",flow:"Aliran",expense:"Belanja",ledger:"Lejar",punch:"Clock",calc:"Kalkulator",exports:"Eksport CN",dailyclose:"Harian",addVariety:"Tambah varieti",varCode:"Kod (cth XO)",varName:"Nama (cth durian XO)",delVariety:"Padam varieti ini?",varExists:"Kod sudah wujud",addItem:"Tambah item harga",itemName:"Nama (cth MSW C atau Kotak hadiah)",itemPrice:"Harga RM",perKg:"Sekilo",perSet:"Sekotak/set",delItem:"Padam item ini?",deleted:"Dipadam",added:"Ditambah",buyprice:"Harga belian",buyPriceHint:"Tekan harga untuk ubah; halaman timbang guna terus",settings:"Tetapan",more:"Lagi",image:"Muat naik foto",priceUpdated:"Harga hari ini dikemas kini",view:"Lihat",tagline:"Timbang, jual, bayar gaji — tiga tekan",mgmtLogin:"Pengurusan",staffDesc:"Harga · Jual · Punch-in",bossDesc:"Akses penuh · Untung · Gaji",accDesc:"Akaun · Belanja · Laporan",mgrDesc:"Timbang · Resit · Kehadiran",
     sold:"Terjual",profit:"Untung",unpaid:"Belum Bayar",search:"Cari",customer:"Pelanggan",location:"Lokasi",sumBox:"Kotak",sumPrice:"Jumlah",delivered:"Dihantar",
     save:"Simpan",cancel:"Batal",confirm:"Sahkan",back:"Kembali",close:"Tutup",delete:"Padam",add:"Tambah",total:"Jumlah",note:"Nota",
     boss:"Bos",accountant:"Akauntan",manager:"Pengurus",staff:"Pekerja",welcome:"Selamat Datang",
     login:"Log Masuk",logout:"Log Keluar",enterPin:"Masukkan PIN",empPin:"Log masuk pekerja",pinError:"PIN salah",cloudOnline:"Bersambung",cloudOffline:"Luar talian",cloudConnecting:"Menyambung…",
-    ownerId:"ID Pemilik",variety:"Varieti",weighKg:"Berat KG",addToBill:"Tambah ke bil",liveReceipt:"Resit langsung",emptyBill:"Tiada item lagi",
+    ownerId:"ID Pemilik",variety:"Varieti",buyPriceLbl:"Harga belian RM/kg",editBuyPrice:"Ubah harga",doneEdit:"Siap",tapToEdit:"Tekan gred untuk tetapkan harga belian",enterBuyPrice:"Harga belian baru (RM/kg):",buyPriceSaved:"Harga belian dikemas kini",weighKg:"Berat KG",addToBill:"Tambah ke bil",liveReceipt:"Resit langsung",emptyBill:"Tiada item lagi",
     billTotalKg:"Jumlah",payLater:"Rekod belum bayar",payNow:"Dah bayar DuitNow",genReceipt:"Jana resit",addOwner:"Tambah pemilik",ownerExists:"ID sudah wujud",ownerAdded:"Pemilik ditambah",ownerSwitched:"Pemilik ditukar, item lama dikosongkan",
     enterWeight:"Masukkan berat",emptyBillToast:"Bil kosong",addedToBill:"Ditambah",
-    todayPrices:"Harga jualan hari ini",retailPrice:"Harga runcit kedai",readOnly:"Baca sahaja · harga jualan",all:"Semua",loose:"Ikut kg",boxed:"Kotak",copyForCustomer:"Salin untuk pelanggan",copied:"Disalin",
+    todayPrices:"Harga jualan hari ini",autoPrice:"auto",sellPriceSaved:"Harga jualan dikemas kini",selltable:"Jadual harga jual",pickVar:"Pilih varieti untuk dijual (kelabu = sudah ada)",allVarsAdded:"Semua varieti sudah ditambah",removeVarSell:"Buang varieti ini dari harga jualan?",pickBoard:"Pilih untuk pelanggan",pickHint:"Tekan untuk pilih apa yang dipapar kepada pelanggan (👁 = dipapar)",editMode:"Ubah",sellHint:"Tekan harga untuk ubah · kelabu = belum set, guna harga belian + RM25",otherItems:"Kotak / lain",retailPrice:"Harga runcit kedai",readOnly:"Baca sahaja · harga jualan",all:"Semua",loose:"Ikut kg",boxed:"Kotak",copyForCustomer:"Salin untuk pelanggan",copied:"Disalin",
     receipts:"Resit",salesChop:"Jualan & Chop",newSale:"Jualan baru",saleAmt:"Jumlah RM",channel:"Saluran",saleVariety:"Varieti",
     walkin:"Walk-in · Tanpa Chop",guided:"Berpemandu · Chop",mustChooseChop:"Mesti pilih: Walk-in atau Berpemandu",saveSale:"Simpan jualan",saleSaved:"Jualan disimpan",
     allFilter:"Semua",staffSubmit:"Dihantar pekerja",mine:"Saya",markPaid:"Tanda dibayar",openReceipt:"Buka resit",paid:"Dibayar",pending:"Belum bayar",hold:"Tahan",
@@ -303,6 +304,16 @@ function App(){
 
   const [prices,setPrices] = useState(stored?.prices || {"黑刺A":68,"黑刺B":58,"猫山王A":62,"猫山王B":52,"红虾":38,"101":35,"D24":32,"家庭配套":168});
   const [gradePrices,setGradePrices] = useState(stored?.gradePrices || null);
+  const [customVars,setCustomVars] = useState(stored?.customVars || []);
+  const [customItems,setCustomItems] = useState(stored?.customItems || []);
+  const [varForm,setVarForm] = useState(null);
+  const [confirmBox,setConfirmBox] = useState(null);
+  const [pickMode,setPickMode] = useState(false);
+  const askConfirm = (msg,onYes) => setConfirmBox({msg,onYes});
+  const [itemForm,setItemForm] = useState(null);
+  const ALL_VARS = [["BT","黑刺 Black Thorn"],["MSW","猫山王 Musang King"],["D24","D24 苏丹王"],["IOI","IOI / 101"],["RED","红虾 Red Prawn"],...customVars.map(c=>[c.code,c.name])];
+  const sellVarCodes = (prices.__sellVars||["BT","MSW","D24","IOI","RED"]).filter(c=>ALL_VARS.some(x=>x[0]===c));
+  const SELL_VARS = ALL_VARS.filter(x=>sellVarCodes.includes(x[0]));
   const [editPriceKey,setEditPriceKey] = useState(null);
   const [editPriceVal,setEditPriceVal] = useState("");
 
@@ -366,13 +377,15 @@ function App(){
   const [cloud,setCloud] = useState("connecting");
   const pullCloud = async () => {
     try{
-      const r = await sbFetch("settings?id=in.(owners,prices,gradePrices,notice,gpsLoc,staff,rolePins)");
+      const r = await sbFetch("settings?id=in.(owners,prices,gradePrices,customVars,customItems,notice,gpsLoc,staff,rolePins)");
       if(!r.ok) throw new Error("pull fail");
       const rows = await r.json();
       const map = {}; rows.forEach(x=>map[x.id]=x.val);
       if(map.owners) setOwners(map.owners);
       if(map.prices) setPrices(map.prices);
       if(map.gradePrices) setGradePrices(map.gradePrices);
+      if(map.customVars) setCustomVars(map.customVars);
+      if(map.customItems) setCustomItems(map.customItems);
       if(map.notice) setNotice(map.notice);
       if(map.gpsLoc) setGpsLoc(map.gpsLoc);
       if(map.staff) setStaff(map.staff);
@@ -390,18 +403,18 @@ function App(){
 
   const pushTimer = useRef(null);
   useEffect(()=>{
-    saveStore({owners,prices,gradePrices,notice,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session,exports:exportsList,lang,rolePins,seenNotice});
+    saveStore({owners,prices,gradePrices,customVars,customItems,notice,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session,exports:exportsList,lang,rolePins,seenNotice});
     if(cloud!=="online") return;
     clearTimeout(pushTimer.current);
     pushTimer.current = setTimeout(async ()=>{
       await sbSetSetting("owners",owners); await sbSetSetting("prices",prices);
-      await sbSetSetting("gradePrices",gradePrices); await sbSetSetting("gpsLoc",gpsLoc);
+      await sbSetSetting("gradePrices",gradePrices); await sbSetSetting("customVars",customVars); await sbSetSetting("customItems",customItems); await sbSetSetting("gpsLoc",gpsLoc);
       await sbSetSetting("staff",staff);
       await sbSetSetting("rolePins",rolePins); await sbSetSetting("notice",notice);
       const sets = [["purchases",purchases],["sales",sales],["expenses",expenses],["attendance",attendance],["advances",advances],["payroll",payroll],["exports",exportsList]];
       for(const [tb,arr] of sets){ if(!arr.length) continue; try{ await sbFetch(tb,{method:"POST",body:JSON.stringify(arr.map(row=>({id:row.id,val:row}))),headers:{"Prefer":"resolution=merge-duplicates,return=minimal"}}); }catch(e){} }
     },1500);
-  },[owners,prices,gradePrices,notice,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session,cloud,exportsList,lang,rolePins,seenNotice]);
+  },[owners,prices,gradePrices,customVars,customItems,notice,purchases,sales,expenses,staff,attendance,advances,payroll,gpsLoc,session,cloud,exportsList,lang,rolePins,seenNotice]);
 
   const prevLens = useRef({});
   const prevList = useRef({});
@@ -425,6 +438,7 @@ function App(){
     if(role==="员工") return tt==="price"||tt==="punch"||tt==="calc";
     if(role==="Manager") return tt!=="expense" && tt!=="settings";
     if(tt==="settings") return role==="老板";
+    if(tt==="buyprice"||tt==="selltable") return role==="老板"||role==="老板娘";
     return true;
   };
   const loginAs = r => { const tt = r==="员工" ? "calc" : "weigh"; setSession({role:r,ts:Date.now()}); setTab(tt); setMask(false); showToast(t("welcome")+(lang==="zh"?"，":", ")+(r==="老板"?t("boss"):r==="老板娘"?t("accountant"):r==="Manager"?t("manager"):t("staff"))); };
@@ -446,10 +460,16 @@ function App(){
   const gradeBase = {"A":60,"B":50,"C":40,"2C":35,"3C":30,"F":20,"Z":15,"ZZ":10};
   const varietyAdj = {"BT":8,"MSW":5,"D24":0,"IOI":-3,"RED":-2};
   const priceFor = (v,g)=> (gradePrices && gradePrices[v] && gradePrices[v][g]!=null) ? gradePrices[v][g] : (gradeBase[g] + (varietyAdj[v]||0) + (g==="A"?3:0));
+    const [buyEdit,setBuyEdit] = useState(null);
+  const editBuyPrice = (v,g) => setBuyEdit({v,g,val:String(priceFor(v,g))});
+  const editSellPrice = (v,g) => setBuyEdit({v,g,val:String(sellPriceOrFallback(v,g)),mode:"sell"});
+  const saveBuyPrice = () => { const {v,g,val,mode} = buyEdit; const n = parseFloat(val); if(!(n>=0)) return; setBuyEdit(null); if(mode==="sell"){ const r=Math.round(n*100)/100; setPrices(p=>({...p,[v+"|"+g]:r})); setNotice({ts:Date.now(),item:v+" "+g,price:r}); showToast(t("sellPriceSaved")); return; } setGradePrices(p=>({...(p||{}),[v]:{...((p&&p[v])||{}),[g]:Math.round(n*100)/100}})); showToast(t("buyPriceSaved")); };
   const sellPriceFor = (v,g) => {
+    if(prices[v+"|"+g]!=null) return prices[v+"|"+g];
     if(v==="RED") return prices["红虾"];
     if(v==="D24") return prices["D24"];
     if(v==="IOI") return prices["101"];
+    if(v!=="BT" && v!=="MSW") return null;
     const name = (v==="BT"?"黑刺":"猫山王") + g;
     return prices[name]!=null ? prices[name] : null;
   };
@@ -679,12 +699,13 @@ function App(){
         </div>
         <div className="text-[11px] font-bold text-[#A79B7B] tracking-wide mt-4 mb-2">{t("variety")}</div>
         <div className="grid grid-cols-5 gap-1.5">
-          {[["BT","BT"],["MSW","MSW"],["D24","D24"],["IOI","IOI"],["RED","RED"]].map(([v,n])=>(<button key={v} onClick={()=>setVarietySel(v)} className={"rounded-2xl py-2.5 text-center transition "+(varietySel===v?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}><div className="text-xs font-bold">{v}</div><div className="text-[10px] opacity-80">{n}</div></button>))}
+          {ALL_VARS.map(([v])=>[v,v]).map(([v,n])=>(<button key={v} onClick={()=>setVarietySel(v)} className={"rounded-2xl py-2.5 text-center transition "+(varietySel===v?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}><div className="text-xs font-bold">{v}</div><div className="text-[10px] opacity-80">{n}</div></button>))}
         </div>
       </SectionCard>
       <SectionCard className="p-3">
+        <div className="flex items-center justify-between mb-2 px-1"><div className="text-[11px] font-bold text-[#A79B7B] tracking-wide">{t("buyPriceLbl")}</div></div>
         <div className="grid grid-cols-4 gap-2">
-          {["A","B","C","2C","3C","F","Z","ZZ"].map(g=>(<button key={g} onClick={()=>setGradeSel(g)} className={"rounded-2xl py-3 text-center transition "+(gradeSel===g?"bg-[#C05A2E] text-white soft":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}><div className="text-xl font-extrabold">{g}</div><div className="text-[11px] tnum opacity-90">RM{priceFor(varietySel,g)}/kg</div></button>))}
+          {GRADE_LIST.map(g=>(<button key={g} onClick={()=>setGradeSel(g)} className={"rounded-2xl py-3 text-center transition "+(gradeSel===g?"bg-[#C05A2E] text-white soft":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}><div className="text-xl font-extrabold">{g}</div><div className="text-[11px] tnum opacity-90">RM{priceFor(varietySel,g)}/kg</div></button>))}
         </div>
       </SectionCard>
       <SectionCard className="p-4">
@@ -716,17 +737,18 @@ function App(){
 
   const PricePage = () => {
     const canEdit = role==="老板"||role==="老板娘";
-    const items=[
-      {key:"黑刺A",badge:"BT",badgeBg:"bg-[#FDE68A]",name:"BT A",desc:t("loose"),unit:"/kg",cat:"loose"},
-      {key:"黑刺B",badge:"BT",badgeBg:"bg-[#FDE68A]",name:"BT B",desc:t("loose"),unit:"/kg",cat:"loose"},
-      {key:"猫山王A",badge:"MSW",badgeBg:"bg-[#B5EAD7]",name:"MSW A",desc:t("loose"),unit:"/kg",cat:"loose"},
-      {key:"猫山王B",badge:"MSW",badgeBg:"bg-[#B5EAD7]",name:"MSW B",desc:t("loose"),unit:"/kg",cat:"loose"},
-      {key:"红虾",badge:"RED",badgeBg:"bg-[#FCA5A5]",name:"RED",desc:t("loose"),unit:"/kg",cat:"loose"},
-      {key:"101",badge:"IOI",badgeBg:"bg-[#F9C99C]",name:"IOI",desc:t("loose"),unit:"/kg",cat:"loose"},
-      {key:"D24",badge:"D24",badgeBg:"bg-[#BFDBFE]",name:"D24",desc:t("loose"),unit:"/kg",cat:"loose"},
+    const GRADES = GRADE_LIST;
+    const VAR_BG = {BT:"bg-[#F7F1D8]",MSW:"bg-[#E4F0E9]",D24:"bg-[#E3E8F5]",IOI:"bg-[#F7E8D2]",RED:"bg-[#F9E3E7]"};
+    const VAR_BADGE = {BT:"bg-[#FDE68A]",MSW:"bg-[#B5EAD7]",D24:"bg-[#BFDBFE]",IOI:"bg-[#F9C99C]",RED:"bg-[#FCA5A5]"};
+    const board = prices.__board || ["BT|A","BT|B","MSW|A","MSW|B","RED|A","IOI|A","D24|A"];
+    const others=[
       {key:"家庭配套",badge:"Box",badgeBg:"bg-[#E9D5FF]",name:"Family Pack",desc:t("boxed"),unit:"/set",cat:"boxed"},
+      ...customItems.map(c=>({key:c.key,badge:c.cat==="boxed"?"Box":"NEW",badgeBg:c.cat==="boxed"?"bg-[#E9D5FF]":"bg-[#D9F99D]",name:c.name,desc:c.cat==="boxed"?t("boxed"):t("loose"),unit:c.cat==="boxed"?"/set":"/kg",cat:c.cat,custom:true})),
     ];
-    const cardBg={ "黑刺A":"bg-[#F7F1D8]","黑刺B":"bg-[#F7F1D8]","猫山王A":"bg-[#E4F0E9]","猫山王B":"bg-[#E4F0E9]","红虾":"bg-[#F9E3E7]","101":"bg-[#F7E8D2]","D24":"bg-[#E3E8F5]","家庭配套":"bg-[#F7F1D8]" };
+    const varNames = Object.fromEntries(ALL_VARS);
+    const VORDER = SELL_VARS.map(x=>x[0]); const ord = k=>{ const [v,g]=k.split("|"); return VORDER.indexOf(v)*100+GRADES.indexOf(g); };
+    const boardItems = board.filter(k=>VORDER.includes(k.split("|")[0])).sort((x,y)=>ord(x)-ord(y)).map(k=>{ const [v,g]=k.split("|"); return {key:k,badge:v,badgeBg:VAR_BADGE[v]||"bg-[#D9F99D]",bg:VAR_BG[v]||"bg-[#F1F6E4]",name:v+" "+g,desc:t("loose"),unit:"/kg",cat:"loose",price:sellPriceOrFallback(v,g)}; });
+    const items=[...boardItems, ...others.map(o=>({...o,bg:"bg-[#F7F1D8]",price:prices[o.key]}))];
     const shown = items.filter(it=>priceCat==="all"||it.cat===priceCat);
     return (
       <div className="space-y-3">
@@ -738,11 +760,41 @@ function App(){
           <div className="flex gap-1.5 mb-2">
             {["all","loose","boxed"].map(c=>(<button key={c} onClick={()=>setPriceCat(c)} className={"px-3.5 h-[34px] rounded-full text-xs font-bold transition "+(priceCat===c?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{c==="all"?`${t("all")} (${items.length})`:c==="loose"?t("loose"):t("boxed")}</button>))}
           </div>
-          <button onClick={()=>copyText(items.map(it=>`${it.name}: RM${prices[it.key]}${it.unit}`).join("\n"))} className="h-[36px] px-4 rounded-full bg-[#E4F0E9] text-[#2E7D5B] text-xs font-bold flex items-center gap-1.5"><Ic.copy className="w-3.5 h-3.5"/>{t("copyForCustomer")}</button>
+          <button onClick={()=>copyText(items.map(it=>`${it.name}: RM${it.price}${it.unit}`).join("\n"))} className="h-[36px] px-4 rounded-full bg-[#E4F0E9] text-[#2E7D5B] text-xs font-bold flex items-center gap-1.5"><Ic.copy className="w-3.5 h-3.5"/>{t("copyForCustomer")}</button>
         </SectionCard>
         <div className="space-y-2.5">
-          {shown.map(it=>(<div key={it.key} className={"rounded-[20px] px-4 py-3.5 flex items-center justify-between "+(cardBg[it.key]||"bg-[#F7F1D8]")}><div className="min-w-0"><div className="flex items-center gap-2"><span className={"text-[9px] font-extrabold px-2 py-0.5 rounded-md text-[#3A2D24] "+it.badgeBg}>{it.badge}</span><span className="text-sm font-extrabold text-[#3A2D24] truncate">{it.name}</span></div><div className="text-[11px] text-[#8A7A55] mt-0.5">{it.desc}</div></div><div className="text-right shrink-0 ml-2 flex items-center gap-2"><div className="tnum"><span className="text-[11px] font-bold text-[#8B6E14]">RM</span><span className="text-2xl font-extrabold text-[#8B6E14]">{editPriceKey===it.key ? (<input autoFocus value={editPriceVal} onChange={e=>setEditPriceVal(e.target.value)} onBlur={()=>{const v=parseFloat(editPriceVal); if(v>0 && v!==prices[it.key]){setPrices(p=>({...p,[it.key]:v})); setNotice({ts:Date.now(),item:it.name,price:v});} setEditPriceKey(null);}} onKeyDown={e=>{if(e.key==="Enter")e.target.blur();}} className="w-14 text-center rounded-lg border border-[#5B4E32]/30 text-lg mx-1"/>) : prices[it.key]}</span><span className="text-[10px] text-[#A79B7B]">{it.unit}</span></div>{canEdit && <button onClick={()=>{setEditPriceKey(it.key); setEditPriceVal(String(prices[it.key]));}} className="text-[#8A7A55]"><Ic.edit className="w-3.5 h-3.5"/></button>}</div></div>))}
+          {shown.map(it=>(<div key={it.key} className={"rounded-[20px] px-4 py-3.5 flex items-center justify-between "+it.bg}><div className="min-w-0"><div className="flex items-center gap-2"><span className={"text-[9px] font-extrabold px-2 py-0.5 rounded-md text-[#3A2D24] "+it.badgeBg}>{it.badge}</span><span className="text-sm font-extrabold text-[#3A2D24] truncate">{it.name}</span></div><div className="text-[11px] text-[#8A7A55] mt-0.5">{it.desc}</div></div><div className="tnum text-right shrink-0 ml-2"><span className="text-[11px] font-bold text-[#8B6E14]">RM</span><span className="text-2xl font-extrabold text-[#8B6E14]">{it.price}</span><span className="text-[10px] text-[#A79B7B]">{it.unit}</span></div></div>))}
         </div>
+        {canEdit && <button onClick={()=>setTab("selltable")} className="w-full h-[42px] rounded-2xl bg-[#FFFDF8] border border-[#EDE3CC] text-[#8A7A55] text-xs font-bold flex items-center justify-center gap-1.5"><Ic.edit className="w-3.5 h-3.5"/>{t("selltable")}</button>}
+      </div>
+    );
+  };
+
+  const SellTablePage = () => {
+    const canEdit = role==="老板"||role==="老板娘";
+    const GRADES = GRADE_LIST;
+    const VAR_BG = {BT:"bg-[#F7F1D8]",MSW:"bg-[#E4F0E9]",D24:"bg-[#E3E8F5]",IOI:"bg-[#F7E8D2]",RED:"bg-[#F9E3E7]"};
+    const VAR_BADGE = {BT:"bg-[#FDE68A]",MSW:"bg-[#B5EAD7]",D24:"bg-[#BFDBFE]",IOI:"bg-[#F9C99C]",RED:"bg-[#FCA5A5]"};
+    const board = prices.__board || ["BT|A","BT|B","MSW|A","MSW|B","RED|A","IOI|A","D24|A"];
+    const others=[
+      {key:"家庭配套",badge:"Box",badgeBg:"bg-[#E9D5FF]",name:"Family Pack",desc:t("boxed"),unit:"/set",cat:"boxed"},
+      ...customItems.map(c=>({key:c.key,badge:c.cat==="boxed"?"Box":"NEW",badgeBg:c.cat==="boxed"?"bg-[#E9D5FF]":"bg-[#D9F99D]",name:c.name,desc:c.cat==="boxed"?t("boxed"):t("loose"),unit:c.cat==="boxed"?"/set":"/kg",cat:c.cat,custom:true})),
+    ];
+    if(!canEdit) return <LockCard/>;
+    const isSet = (v,g) => sellPriceFor(v,g)!=null;
+    const toggleBoard = k => setPrices(p=>{ const cur = p.__board || board; return {...p,__board: cur.includes(k)?cur.filter(x=>x!==k):[...cur,k]}; });
+    return (
+      <div className="space-y-3">
+        <div className="px-1 flex items-start justify-between gap-2"><div><div className="text-lg font-extrabold text-[#3A2D24]">{t("selltable")}</div><div className="text-[11px] text-[#A79B7B]">{pickMode?t("pickHint"):t("sellHint")}</div></div><button onClick={()=>setPickMode(!pickMode)} className={"shrink-0 text-[11px] font-bold rounded-full px-3 py-1.5 "+(pickMode?"bg-[#4C7A3F] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{pickMode?t("doneEdit"):"👁 "+t("pickBoard")}</button></div>
+        {SELL_VARS.map(([v,name])=>(<div key={v} className={"rounded-[20px] p-3 "+(VAR_BG[v]||"bg-[#F1F6E4]")}>
+          <div className="flex items-baseline justify-between mb-2 px-1"><div className="text-sm font-extrabold text-[#3A2D24]">{v}</div><div className="flex items-center gap-2"><div className="text-[11px] text-[#8A7A55]">{name} · RM/kg</div><button onClick={()=>askConfirm(t("removeVarSell")+" "+v,()=>{ setPrices(p=>({...p,__sellVars:sellVarCodes.filter(x=>x!==v),__board:(p.__board||board).filter(k=>k.split("|")[0]!==v)})); showToast(t("deleted")); })} className="text-[#C05A2E]"><Ic.x className="w-3.5 h-3.5"/></button></div></div>
+          <div className="grid grid-cols-4 gap-2">{GRADES.map(g=>{ const set=isSet(v,g); const k=v+"|"+g; const on=board.includes(k); return (<button key={g} onClick={()=>pickMode?toggleBoard(k):editSellPrice(v,g)} className={"relative rounded-2xl py-2 text-center bg-white/70 "+(set?"":"opacity-60 ")+(pickMode&&on?"ring-2 ring-[#4C7A3F]":"")}>{on && <span className="absolute top-0.5 right-1 text-[10px]">👁</span>}<div className="text-[11px] font-bold text-[#8A7A55]">{g}</div><div className={"tnum font-extrabold "+(set?"text-lg text-[#8B6E14]":"text-base text-[#A79B7B]")}>{sellPriceOrFallback(v,g)}</div>{!set && <div className="text-[9px] text-[#A79B7B] -mt-0.5">{t("autoPrice")}</div>}</button>); })}</div>
+        </div>))}
+        <div className="text-[11px] font-bold text-[#A79B7B] tracking-wide px-1 pt-1">{t("otherItems")}</div>
+        <div className="space-y-2.5">
+          {others.map(it=>(<div key={it.key} className="rounded-[20px] px-4 py-3.5 flex items-center justify-between bg-[#F7F1D8]"><div className="min-w-0"><div className="flex items-center gap-2"><span className={"text-[9px] font-extrabold px-2 py-0.5 rounded-md text-[#3A2D24] "+it.badgeBg}>{it.badge}</span><span className="text-sm font-extrabold text-[#3A2D24] truncate">{it.name}</span></div><div className="text-[11px] text-[#8A7A55] mt-0.5">{it.desc}</div></div><div className="text-right shrink-0 ml-2 flex items-center gap-2"><div className="tnum"><span className="text-[11px] font-bold text-[#8B6E14]">RM</span><span className="text-2xl font-extrabold text-[#8B6E14]">{editPriceKey===it.key ? (<input autoFocus type="number" inputMode="decimal" value={editPriceVal} onChange={e=>setEditPriceVal(e.target.value)} onBlur={()=>{const v=parseFloat(editPriceVal); if(v>0 && v!==prices[it.key]){setPrices(p=>({...p,[it.key]:v})); setNotice({ts:Date.now(),item:it.name,price:v});} setEditPriceKey(null);}} onKeyDown={e=>{if(e.key==="Enter")e.target.blur();}} className="w-16 text-center rounded-lg border border-[#5B4E32]/30 text-lg mx-1"/>) : prices[it.key]}</span><span className="text-[10px] text-[#A79B7B]">{it.unit}</span></div><button onClick={()=>{setEditPriceKey(it.key); setEditPriceVal(String(prices[it.key]));}} className="text-[#8A7A55]"><Ic.edit className="w-3.5 h-3.5"/></button>{it.custom && <button onClick={()=>{ askConfirm(t("delItem")+" "+it.name,()=>{ setCustomItems(customItems.filter(c=>c.key!==it.key)); setPrices(p=>{ const n={...p}; delete n[it.key]; return n; }); showToast(t("deleted")); }); }} className="text-[#C05A2E] ml-2"><Ic.x className="w-3.5 h-3.5"/></button>}</div></div>))}
+        </div>
+        <button onClick={()=>setItemForm({name:"",price:"",cat:"loose"})} className="w-full h-[46px] rounded-2xl border-2 border-dashed border-[#D9CBA8] text-[#8A7A55] font-bold flex items-center justify-center gap-1.5"><Ic.plus className="w-4 h-4"/>{t("addItem")}</button>
       </div>
     );
   };
@@ -773,7 +825,7 @@ function App(){
             <input value={saleAmt} onChange={e=>setSaleAmt(e.target.value)} placeholder={t("saleAmt")} className="w-full h-[42px] border border-[#EDE3CC] rounded-xl px-3 mb-1.5 text-sm bg-[#FAF4E4] tnum"/>
             <div className="flex gap-2 mb-3">
               <select value={saleChannel} onChange={e=>setSaleChannel(e.target.value)} className="flex-1 h-[42px] border border-[#EDE3CC] rounded-xl px-2 text-sm bg-[#FAF4E4] text-[#5B4E32]">{["walkin","family","wholesale","export"].map(c=><option key={c} value={c}>{channelLabel(c)}</option>)}</select>
-              <select value={saleVar} onChange={e=>setSaleVar(e.target.value)} className="flex-1 h-[42px] border border-[#EDE3CC] rounded-xl px-2 text-sm bg-[#FAF4E4] text-[#5B4E32]">{["BT","MSW","D24","IOI","RED","MIX"].map(v=><option key={v}>{v}</option>)}</select>
+              <select value={saleVar} onChange={e=>setSaleVar(e.target.value)} className="flex-1 h-[42px] border border-[#EDE3CC] rounded-xl px-2 text-sm bg-[#FAF4E4] text-[#5B4E32]">{[...ALL_VARS.map(x=>x[0]),"MIX"].map(v=><option key={v}>{v}</option>)}</select>
             </div>
             <div className="grid grid-cols-2 gap-2 mb-2">
               {["walkin","guided"].map(v=>(<button key={v} onClick={()=>setSaleChop(v)} className={"h-[42px] rounded-xl text-sm font-bold border transition "+(saleChop===v?(v==="walkin"?"bg-[#E3E8F5] border-[#A9B7DC] text-[#3E5490]":"bg-[#F9E3E7] border-[#E9A8B8] text-[#A33B30]"):"border-[#EDE3CC] bg-[#FAF4E4] text-[#8A7A55]")}>{v==="walkin"?t("walkin"):t("guided")}</button>))}
@@ -866,7 +918,7 @@ function App(){
             </div>
           )}
         </SectionCard>
-        {cloud!=="online" && <button onClick={()=>{ if(!confirm(t("resetData")+"?")) return; localStorage.removeItem(LS_KEY); setPurchases([]); setSales([]); setExpenses([]); setAttendance([]); setAdvances([]); setPayroll([]); setGradePrices(null); setGpsLoc(null); showToast(t("resetDone")); }} className="w-full h-[42px] rounded-xl bg-[#FFFDF8] border border-[#EDE3CC] text-[#A79B7B] text-xs font-bold">{t("resetData")}</button>}
+        {cloud!=="online" && <button onClick={()=>{ askConfirm(t("resetData")+"?",()=>{ localStorage.removeItem(LS_KEY); setPurchases([]); setSales([]); setExpenses([]); setAttendance([]); setAdvances([]); setPayroll([]); setGradePrices(null); setGpsLoc(null); showToast(t("resetDone")); }); }} className="w-full h-[42px] rounded-xl bg-[#FFFDF8] border border-[#EDE3CC] text-[#A79B7B] text-xs font-bold">{t("resetData")}</button>}
       </div>
     );
   };
@@ -878,10 +930,10 @@ function App(){
         <SectionCard className="p-4">
           <div className="text-[11px] font-bold text-[#A79B7B] tracking-wide mb-2">{t("calcTitle")}</div>
           <div className="flex gap-1.5 overflow-x-auto noscroll whitespace-nowrap pb-2 mb-2">
-            {["BT","MSW","D24","IOI","RED"].map(v=>(<button key={v} onClick={()=>setCalcVar(v)} className={"shrink-0 px-3 h-[36px] rounded-full text-xs font-bold "+(calcVar===v?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{v}</button>))}
+            {SELL_VARS.map(x=>x[0]).map(v=>(<button key={v} onClick={()=>setCalcVar(v)} className={"shrink-0 px-3 h-[36px] rounded-full text-xs font-bold "+(calcVar===v?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{v}</button>))}
           </div>
           <div className="flex gap-1.5 mb-2">
-            {["A","B","C","2C","3C","F"].map(g=>(<button key={g} onClick={()=>setCalcGrade(g)} className={"flex-1 h-[36px] rounded-full text-xs font-bold "+(calcGrade===g?"bg-[#C05A2E] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{g}</button>))}
+            {GRADE_LIST.map(g=>(<button key={g} onClick={()=>setCalcGrade(g)} className={"flex-1 min-w-0 px-0 h-[36px] rounded-full text-xs font-bold "+(calcGrade===g?"bg-[#C05A2E] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{g}</button>))}
           </div>
           <div className="flex items-center justify-between mb-2"><span className="text-xs text-[#8A7A55]">{t("sellPrice")} <b className="tnum text-[#C05A2E]">RM{sellPriceOrFallback(calcVar,calcGrade)}</b>/kg</span><span className="tnum text-lg font-extrabold text-[#C05A2E]">{calcKg||"0"}</span></div>
           <div className="grid grid-cols-3 gap-1.5 mb-2">
@@ -977,6 +1029,19 @@ function App(){
     );
   };
 
+  const BuyPricePage = () => {
+    if(role!=="老板" && role!=="老板娘") return <LockCard/>;
+    const VARS = ALL_VARS;
+    const GRADES = GRADE_LIST;
+    return (<div className="space-y-3">
+      <div className="px-1"><div className="text-lg font-extrabold text-[#3A2D24]">{t("buyprice")}</div><div className="text-[11px] text-[#A79B7B]">{t("buyPriceHint")}</div></div>
+      {VARS.map(([v,name])=>(<SectionCard key={v} className="p-3">
+        <div className="flex items-baseline justify-between mb-2 px-1"><div className="text-sm font-extrabold text-[#3A2D24]">{v}</div><div className="flex items-center gap-2"><div className="text-[11px] text-[#A79B7B]">{name}</div>{customVars.some(c=>c.code===v) && <button onClick={()=>{ askConfirm(t("delVariety")+" "+v,()=>{ setCustomVars(customVars.filter(c=>c.code!==v)); showToast(t("deleted")); }); }} className="text-[#C05A2E]"><Ic.x className="w-3.5 h-3.5"/></button>}</div></div>
+        <div className="grid grid-cols-4 gap-2">{GRADES.map(g=>{ const custom = gradePrices && gradePrices[v] && gradePrices[v][g]!=null; return (<button key={g} onClick={()=>editBuyPrice(v,g)} className={"rounded-2xl py-2.5 text-center border "+(custom?"bg-[#EEF4E8] border-[#B9D3A6]":"bg-[#FAF4E4] border-[#EDE3CC]")}><div className="text-base font-extrabold text-[#5B4E32]">{g}</div><div className="text-[11px] tnum text-[#5B4E32]">RM{priceFor(v,g)}</div></button>); })}</div>
+      </SectionCard>))}
+      <button onClick={()=>setVarForm({code:"",name:""})} className="w-full h-[46px] rounded-2xl border-2 border-dashed border-[#D9CBA8] text-[#8A7A55] font-bold flex items-center justify-center gap-1.5"><Ic.plus className="w-4 h-4"/>{t("addVariety")}</button>
+    </div>);
+  };
   const DailyClosePage = () => {
     const day = closeDay, setDay = setCloseDay;
     if(role!=="老板" && role!=="老板娘") return <LockCard/>;
@@ -1187,6 +1252,8 @@ if(loginEmp){
     {key:"flow", icon:Ic.chart},
     {key:"exports", icon:Ic.truck},
     {key:"dailyclose", icon:Ic.clock},
+    {key:"buyprice", icon:Ic.tag},
+    {key:"selltable", icon:Ic.tag},
     {key:"expense", icon:Ic.wallet},
     {key:"ledger", icon:Ic.donut},
     {key:"punch", icon:Ic.clock},
@@ -1228,6 +1295,8 @@ if(loginEmp){
         {tab==="flow" && FlowPage()}
         {tab==="exports" && ExportsPage()}
         {tab==="dailyclose" && DailyClosePage()}
+        {tab==="buyprice" && BuyPricePage()}
+        {tab==="selltable" && SellTablePage()}
         {tab==="expense" && ExpensePage()}
         {tab==="ledger" && LedgerPage()}
         {tab==="punch" && PunchPage()}
@@ -1271,7 +1340,21 @@ if(loginEmp){
       {docModal && <DocSheet doc={docModal} onClose={()=>setDocModal(null)}/>}
       {docView && <DocSheet doc={docView} onClose={()=>setDocView(null)}/>}
       {chopModal && <ChopSheet sale={chopModal} onClose={()=>setChopModal(null)}/>}
-      {newOwnerModal && (<Sheet title={t("addOwner")} onClose={()=>setNewOwnerModal(false)}><input value={ownerInput} onChange={e=>setOwnerInput(e.target.value)} placeholder={t("ownerId")} className="w-full h-[46px] border border-[#EDE3CC] rounded-xl px-4 mb-3 bg-[#FAF4E4]"/><button onClick={addOwner} className="w-full h-[46px] rounded-2xl bg-[#4C7A3F] text-white font-bold">{t("save")}</button></Sheet>)}
+      {confirmBox && (<Sheet title={confirmBox.msg} onClose={()=>setConfirmBox(null)}><div className="grid grid-cols-2 gap-2"><button onClick={()=>setConfirmBox(null)} className="h-[46px] rounded-2xl bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32] font-bold">{lang==="zh"?"取消":lang==="ms"?"Batal":"Cancel"}</button><button onClick={()=>{ const f=confirmBox.onYes; setConfirmBox(null); f(); }} className="h-[46px] rounded-2xl bg-[#C05A2E] text-white font-bold">{lang==="zh"?"确定":lang==="ms"?"Ya":"Confirm"}</button></div></Sheet>)}
+{varForm && (<Sheet title={t("addVariety")} onClose={()=>setVarForm(null)}><input autoFocus value={varForm.code} onChange={e=>setVarForm({...varForm,code:e.target.value.toUpperCase().replace(/\s/g,"").slice(0,6)})} placeholder={t("varCode")} className="w-full h-[46px] border border-[#EDE3CC] rounded-xl px-4 mb-3 bg-[#FAF4E4]"/><input value={varForm.name} onChange={e=>setVarForm({...varForm,name:e.target.value})} placeholder={t("varName")} className="w-full h-[46px] border border-[#EDE3CC] rounded-xl px-4 mb-3 bg-[#FAF4E4]"/><button onClick={()=>{ const code=varForm.code.trim(); if(!code) return; if(ALL_VARS.some(x=>x[0]===code)){ showToast(t("varExists")); return; } setCustomVars([...customVars,{code,name:varForm.name.trim()||code}]); setVarForm(null); showToast(t("added")); }} className="w-full h-[46px] rounded-2xl bg-[#4C7A3F] text-white font-bold">{t("save")}</button></Sheet>)}
+{itemForm && (()=>{ const loose=itemForm.cat==="loose"; const has=x=>sellVarCodes.includes(x); const v=(itemForm.v&&!has(itemForm.v))?itemForm.v:((ALL_VARS.find(([x])=>!has(x))||[null])[0]); return (<Sheet title={t("addItem")} onClose={()=>setItemForm(null)}>
+<div className="grid grid-cols-2 gap-2 mb-3">{[["loose","perKg"],["boxed","perSet"]].map(([c,l])=>(<button key={c} onClick={()=>setItemForm({...itemForm,cat:c})} className={"h-[42px] rounded-xl font-bold text-sm "+(itemForm.cat===c?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{t(l)}</button>))}</div>
+{loose ? (<>
+<div className="text-[11px] font-bold text-[#A79B7B] mb-1.5">{t("pickVar")}</div>
+<div className="grid grid-cols-2 gap-1.5 mb-3">{ALL_VARS.map(([x,nm])=>(<button key={x} disabled={has(x)} onClick={()=>setItemForm({...itemForm,v:x})} className={"h-[46px] rounded-xl text-left px-3 "+(has(x)?"bg-[#EFEAE0] text-[#C9BFAA] cursor-not-allowed":v===x?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}><div className="text-xs font-extrabold">{x}</div><div className="text-[10px] opacity-80 truncate">{nm}</div></button>))}</div>
+{!v && <div className="text-xs text-[#A79B7B] mb-3 text-center">{t("allVarsAdded")}</div>}
+</>) : (<>
+<input autoFocus value={itemForm.name} onChange={e=>setItemForm({...itemForm,name:e.target.value})} placeholder={t("itemName")} className="w-full h-[46px] border border-[#EDE3CC] rounded-xl px-4 mb-3 bg-[#FAF4E4]"/>
+<input type="number" inputMode="decimal" value={itemForm.price} onChange={e=>setItemForm({...itemForm,price:e.target.value})} placeholder={t("itemPrice")} className="w-full h-[46px] border border-[#EDE3CC] rounded-xl px-4 mb-3 bg-[#FAF4E4]"/>
+</>)}
+<button disabled={loose&&!v} onClick={()=>{ if(loose){ if(!v) return; setPrices(x=>({...x,__sellVars:[...sellVarCodes,v]})); } else { const name=itemForm.name.trim(); const p=Math.round(parseFloat(itemForm.price)*100)/100; if(!name||!(p>=0)) return; const key="c_"+uid(); setCustomItems([...customItems,{key,name,cat:"boxed"}]); setPrices(x=>({...x,[key]:p})); } setItemForm(null); showToast(t("added")); }} className={"w-full h-[46px] rounded-2xl text-white font-bold "+(loose&&!v?"bg-[#C9BC98]":"bg-[#4C7A3F]")}>{t("save")}</button></Sheet>); })()}
+{buyEdit && (<Sheet title={(buyEdit.mode==="sell"?t("sellPrice"):t("editBuyPrice"))+" · "+buyEdit.v+"·"+buyEdit.g} onClose={()=>setBuyEdit(null)}><div className="text-xs text-[#A79B7B] mb-1">{buyEdit.mode==="sell"?t("sellPrice"):t("buyPriceLbl")} · {lang==="zh"?"原价":lang==="ms"?"Asal":"Was"} RM{buyEdit.mode==="sell"?sellPriceOrFallback(buyEdit.v,buyEdit.g):priceFor(buyEdit.v,buyEdit.g)}{buyEdit.mode==="sell" && <> · {t("buyPriceLbl")} RM{priceFor(buyEdit.v,buyEdit.g)}</>}</div><div className="flex items-center h-[64px] border border-[#EDE3CC] rounded-2xl px-4 mb-3 bg-[#FAF4E4]"><span className="text-lg font-bold text-[#A79B7B] mr-2">RM</span><input autoFocus type="number" inputMode="decimal" step="0.5" value={buyEdit.val} onChange={e=>setBuyEdit({...buyEdit,val:e.target.value})} onKeyDown={e=>{if(e.key==="Enter")saveBuyPrice()}} onFocus={e=>e.target.select()} className="flex-1 bg-transparent text-3xl font-extrabold text-[#3A2D24] outline-none tnum min-w-0"/><span className="text-sm text-[#A79B7B]">/kg</span></div><div className="grid grid-cols-4 gap-2 mb-3">{[-5,-1,1,5].map(d=>(<button key={d} onClick={()=>setBuyEdit({...buyEdit,val:String(Math.max(0,(parseFloat(buyEdit.val)||0)+d))})} className="h-[42px] rounded-xl bg-[#FAF4E4] border border-[#EDE3CC] font-bold text-[#5B4E32]">{d>0?"+":""}{d}</button>))}</div><button onClick={saveBuyPrice} className="w-full h-[46px] rounded-2xl bg-[#4C7A3F] text-white font-bold">{t("save")}</button></Sheet>)}
+{newOwnerModal && (<Sheet title={t("addOwner")} onClose={()=>setNewOwnerModal(false)}><input value={ownerInput} onChange={e=>setOwnerInput(e.target.value)} placeholder={t("ownerId")} className="w-full h-[46px] border border-[#EDE3CC] rounded-xl px-4 mb-3 bg-[#FAF4E4]"/><button onClick={addOwner} className="w-full h-[46px] rounded-2xl bg-[#4C7A3F] text-white font-bold">{t("save")}</button></Sheet>)}
       {toast && (<div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-[#3A2D24] text-white text-sm px-4 py-2 rounded-full pop">{toast}</div>)}
     </div>
   );
