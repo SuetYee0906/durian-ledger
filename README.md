@@ -145,7 +145,7 @@ Without Supabase the app still works offline on one phone; without the Edge Func
 
 | Member | GitHub |
 |---|---|
-| ⚠️ name (team lead) | [@SuetYee0906](https://github.com/SuetYee0906) |
+| Tan Suet Yee | [@SuetYee0906](https://github.com/SuetYee0906) |
 | ⚠️ name | ⚠️ |
 | ⚠️ name | [@zacktai](https://github.com/zacktai) |
 | ⚠️ name | ⚠️ |
