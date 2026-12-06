@@ -147,7 +147,7 @@ Without Supabase the app still works offline on one phone; without the Edge Func
 |---|---|
 | Tan Suet Yee | [@SuetYee0906](https://github.com/SuetYee0906) |
 | ⚠️ name | ⚠️ |
-| ⚠️ name | [@zacktai](https://github.com/zacktai) |
+| Tai Cheng Zheng | [@zacktai8653]([https://github.com/zacktai8653]) |
 | ⚠️ name | ⚠️ |
 
 Built 1–7 Dec 2026 for **ILMUcode: Jom Bina** · YTL AI Labs · Malaysia
