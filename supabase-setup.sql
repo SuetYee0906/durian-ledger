@@ -1,5 +1,3 @@
-aDDIN//
-
 create table if not exists exports (id text primary key, val jsonb);
 alter table exports enable row level security;
 do $$ begin
