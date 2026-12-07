@@ -269,6 +269,7 @@ function App(){
   const [aiNote,setAiNote] = useState(null);    // what AI read from the last photo
   const [aiClear,setAiClear] = useState(null);  // clearance tips + WhatsApp promo
   const [expDate,setExpDate] = useState("");
+  const [lineEdit,setLineEdit] = useState(null); // {ix, v, g, kg, price} while a receipt line is being edited
   const [priceCat,setPriceCat] = useState("all");
   const [closeDay,setCloseDay] = useState(todayStr());
   const [pwTarget,setPwTarget] = useState(null);
@@ -525,7 +526,7 @@ function App(){
   const savePurchase = () => {
     if(!billItems.length){ showToast(t("emptyBillToast")); return; }
     const doc = {id:uid(),date:billDate,owner:ownerSel,items:billItems,totalKg:billTotalKg,totalRM:billTotalRM,status:payMode==="later"?"pending":"paid",note:billNote,photo:null};
-    setPurchases(p=>[doc,...p]); setDocModal(doc); setBillItems([]); setBillNote("");
+    setPurchases(p=>[doc,...p]); setDocModal(doc); setBillItems([]); setBillNote(""); setLineEdit(null);
   };
   const saveSale = () => {
     const amt = parseFloat(saleAmt);
@@ -776,7 +777,7 @@ function App(){
       setBillItems(merged);
       if(isDate(r.date)) setBillDate(r.date);
       if(r.owner && !owners.includes(String(r.owner))) setBillNote(L3("单上园主：","Slip owner: ","Pemilik: ")+String(r.owner).slice(0,20));
-      setAiNote({kind:"purchase",conf:r.confidence,parts:[L3(`园主 ${owner}`,`Owner ${owner}`,`Pemilik ${owner}`), L3(`${items.length} 行`,`${items.length} lines`,`${items.length} baris`), isDate(r.date)?r.date:null, r.note||null].filter(Boolean)});
+      setAiNote({kind:"purchase",conf:r.confidence,parts:[L3(`园主 ${owner}`,`Owner ${owner}`,`Pemilik ${owner}`), L3(`${items.length} 行`,`${items.length} lines`,`${items.length} baris`), isDate(r.date)?r.date:null].filter(Boolean)});
     }catch(e){ aiFail(e); } finally{ setAiBusy(""); }
   };
 
@@ -807,7 +808,7 @@ function App(){
       <span className="text-sm leading-5">✨</span>
       <div className="flex-1 min-w-0 text-[11px] text-[#5B4E32] leading-5">
         <b>{L3("AI 读到：","AI read: ","AI baca: ")}</b>{aiNote.parts.join(" · ")}
-        <div className="text-[#A47A12]">{L3("信心","Confidence","Keyakinan")} {confLabel(aiNote.conf)} · {L3("请检查后再保存","please check before saving","sila semak sebelum simpan")}</div>
+        <div className="text-[#A47A12]">{L3("信心","Confidence","Keyakinan")} {confLabel(aiNote.conf)} · {aiNote.kind==="purchase" ? L3("点 ✎ 可修改每一行","tap ✎ to edit any line","tekan ✎ untuk ubah") : L3("下面每格都可以改","every field below can be edited","semua ruangan boleh diubah")}</div>
       </div>
       <button onClick={()=>setAiNote(null)} className="text-[#B0A47E]"><Ic.x className="w-3.5 h-3.5"/></button>
     </div>) : null;
@@ -849,7 +850,27 @@ function App(){
         {AiNoteCard("purchase")}
         {billItems.length===0 ? <div className="text-sm text-[#B0A47E] py-4 text-center border border-dashed border-[#DFD4BC] rounded-2xl">{t("emptyBill")}</div> : (
           <div className="border-t border-b border-dashed border-[#DFD4BC] py-1 mb-3">
-            {billItems.map((i,ix)=>(<div key={ix} className="flex items-center justify-between px-1 py-2 text-sm border-b border-dashed border-[#F0E8D4] last:border-0"><div><span className="font-bold text-[#3A2D24]">{i.variety}·{i.grade}</span><span className="text-[#A79B7B] text-xs ml-1.5 tnum">{i.batches.join(" + ")} = {i.kg}kg</span></div><div className="flex items-center gap-2.5"><span className="tnum font-bold text-[#C05A2E]">RM{fmt(i.kg*i.price)}</span><button onClick={()=>setBillItems(is=>is.filter((_,x)=>x!==ix))} className="text-[#B0A47E]"><Ic.x className="w-4 h-4"/></button></div></div>))}
+            {billItems.map((i,ix)=> (lineEdit && lineEdit.ix===ix) ? (
+              <div key={ix} className="px-2 py-3 my-1 rounded-xl bg-[#FFFBEB] border border-[#F0D98A] pop">
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <label className="text-[10px] font-bold text-[#A79B7B]">{t("variety")}
+                    <select value={lineEdit.v} onChange={e=>setLineEdit({...lineEdit,v:e.target.value})} className="mt-0.5 w-full h-[38px] border border-[#EDE3CC] rounded-lg px-2 text-sm bg-white text-[#3A2D24]">{ALL_VARS.map(([c,n])=><option key={c} value={c}>{c} · {n}</option>)}</select></label>
+                  <label className="text-[10px] font-bold text-[#A79B7B]">{L3("等级","Grade","Gred")}
+                    <select value={lineEdit.g} onChange={e=>setLineEdit({...lineEdit,g:e.target.value})} className="mt-0.5 w-full h-[38px] border border-[#EDE3CC] rounded-lg px-2 text-sm bg-white text-[#3A2D24]">{GRADE_LIST.map(g=><option key={g}>{g}</option>)}</select></label>
+                  <label className="text-[10px] font-bold text-[#A79B7B]">KG
+                    <input value={lineEdit.kg} onChange={e=>setLineEdit({...lineEdit,kg:e.target.value})} inputMode="decimal" className="mt-0.5 w-full h-[38px] border border-[#EDE3CC] rounded-lg px-2 text-sm bg-white tnum"/></label>
+                  <label className="text-[10px] font-bold text-[#A79B7B]">RM/kg
+                    <input value={lineEdit.price} onChange={e=>setLineEdit({...lineEdit,price:e.target.value})} inputMode="decimal" className="mt-0.5 w-full h-[38px] border border-[#EDE3CC] rounded-lg px-2 text-sm bg-white tnum"/></label>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={()=>setLineEdit(null)} className="flex-1 h-[36px] rounded-lg bg-[#F3EBD8] text-[#8A7A55] text-xs font-bold">{t("cancel")}</button>
+                  <button onClick={()=>{ const kg=Math.round(parseFloat(lineEdit.kg)*100)/100, pr=Math.round(parseFloat(lineEdit.price)*100)/100;
+                      if(!(kg>0)){ showToast(t("enterWeight")); return; } if(!(pr>0)){ showToast(t("enterPrice")); return; }
+                      setBillItems(is=>is.map((x,k)=>k!==ix?x:{...x,variety:lineEdit.v,grade:lineEdit.g,price:pr,kg,batches:kg===x.kg?x.batches:[kg]}));
+                      setLineEdit(null); }} className="flex-1 h-[36px] rounded-lg bg-[#4C7A3F] text-white text-xs font-bold flex items-center justify-center gap-1"><Ic.check className="w-3.5 h-3.5"/>{L3("完成","Done","Siap")}</button>
+                </div>
+              </div>
+            ) : (<div key={ix} className="flex items-center justify-between px-1 py-2 text-sm border-b border-dashed border-[#F0E8D4] last:border-0"><div><span className="font-bold text-[#3A2D24]">{i.variety}·{i.grade}</span><span className="text-[#A79B7B] text-xs ml-1.5 tnum">{i.batches.join(" + ")} = {i.kg}kg × RM{i.price}</span></div><div className="flex items-center gap-2.5"><span className="tnum font-bold text-[#C05A2E]">RM{fmt(i.kg*i.price)}</span><button onClick={()=>setLineEdit({ix,v:i.variety,g:i.grade,kg:String(i.kg),price:String(i.price)})} className="text-[#8A7A55]"><Ic.edit className="w-3.5 h-3.5"/></button><button onClick={()=>{ setLineEdit(null); setBillItems(is=>is.filter((_,x)=>x!==ix)); }} className="text-[#B0A47E]"><Ic.x className="w-4 h-4"/></button></div></div>))}
           </div>
         )}
         <div className="flex justify-between border-t border-dashed border-[#DFD4BC] pt-3 mb-3 tnum font-bold"><span className="text-sm text-[#5B4E32]">{t("billTotalKg")} {fmt(billTotalKg)} kg</span><span className="text-lg text-[#C05A2E]">RM{fmt(billTotalRM)}</span></div>
@@ -982,7 +1003,7 @@ function App(){
           </div>
           {AiScanButton("expense",L3("拍收据 · AI 自动填","Snap receipt · AI fills it in","Ambil gambar resit · AI isi"),scanExpense)}
           {AiNoteCard("expense")}
-          {expDate && expDate!==todayStr() && <div className="mb-2 text-[11px] text-[#8A7A55] flex items-center gap-2">{L3("记在收据日期","Saved under receipt date","Disimpan pada tarikh resit")} <b className="tnum">{expDate}</b><button onClick={()=>setExpDate("")} className="text-[#C05A2E] font-bold">{L3("改用今天","use today","guna hari ini")}</button></div>}
+          {expDate && <div className="mb-2 flex items-center gap-2 text-[11px] text-[#8A7A55]">{L3("日期","Date","Tarikh")}<input type="date" value={expDate} max={todayStr()} onChange={e=>setExpDate(e.target.value)} className="h-[34px] border border-[#EDE3CC] rounded-lg px-2 text-xs bg-[#FAF4E4] tnum"/>{expDate!==todayStr() && <button onClick={()=>setExpDate("")} className="text-[#C05A2E] font-bold">{L3("改用今天","use today","guna hari ini")}</button>}</div>}
           <input value={expAmt} onChange={e=>setExpAmt(e.target.value)} placeholder={t("amountPlaceholder")} className="w-full h-[42px] border border-[#EDE3CC] rounded-xl px-3 mb-2 text-sm bg-[#FAF4E4] tnum"/>
           <div className="grid grid-cols-3 gap-1.5 mb-2">
             {["Wifi","Water","Phone","NSK","CCTV","Staff","Fuel","Home","Other"].map(c=>(<button key={c} onClick={()=>setExpCat(c)} className={"h-[36px] rounded-xl text-xs font-bold "+(expCat===c?"bg-[#3A2D24] text-white":"bg-[#FAF4E4] border border-[#EDE3CC] text-[#5B4E32]")}>{c}</button>))}
