@@ -15,17 +15,6 @@ Built by team **CtrlAltBina** for **ILMUcode: Jom Bina** (YTL AI Labs).
 
 ---
 
-## ✅ Proof of real use
-
-⚠️ TODO: replace this block with real evidence from the stall.
-
-- 📸 Photo: _staff weighing durian with the app at the stall_
-- 💬 Owner quote: _"…"_ (original language + English)
-- 📊 In N days of real use: __ purchase slips, __ sales, __ kg weighed, RM __ recorded, __ unpaid grower slips caught
-- ⏱ Before vs after: writing one receipt by hand in WhatsApp took ~__ min → now ~__ s
-
----
-
 ## 😩 The problem
 
 The stall ran entirely on **WhatsApp hand-typing and memory**:
@@ -141,13 +130,11 @@ Without Supabase the app still works offline on one phone; without the Edge Func
 
 ## 👥 Team CtrlAltBina
 
-⚠️ TODO: names of all 4 members
 
 | Member | GitHub |
 |---|---|
 | Tan Suet Yee | [@SuetYee0906](https://github.com/SuetYee0906) |
-| ⚠️ name | ⚠️ |
+| Sylvester Ong Li De|[@sylbest]([https://github.com/sylbest) |
 | Tai Cheng Zheng | [@zacktai8653]([https://github.com/zacktai8653]) |
-| ⚠️ name | ⚠️ |
-
+| Kang Xuan Xin|[@xinxn2339]([https://github.com/xinxn2339) |
 Built 1–7 Dec 2026 for **ILMUcode: Jom Bina** · YTL AI Labs · Malaysia
