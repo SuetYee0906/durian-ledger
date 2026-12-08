@@ -15,9 +15,9 @@ The ILMU API key never goes into the web page. The page calls a Supabase Edge Fu
 2. **Create the function**: Supabase Dashboard → Edge Functions → Deploy a new function → Via Editor. Name it `ai`, paste `supabase/functions/ai/index.ts`, Deploy.
 3. **Add secrets**: Edge Functions → Secrets:
    - `ILMU_API_KEY` = your key
-   - `ILMU_MODEL` (optional) = model ID. Default `ilmu-mini-v3.3`. If your plan doesn't include it, use a model your key can call that supports image input and JSON mode (for example `ilmu-glm-5.3-flash`).
+   - `ILMU_MODEL` (optional) = model ID. Comma-separated, tried in order. If unset, the function tries `nemo-super`, `ilmu-glm-5.3-flash`, `ilmu-glm-5.3`, `ilmu-mini-v3.3`, … and keeps the first one your plan allows (ours: `nemo-super`).
 4. **Allow the app to call it**: the app uses the new `sb_publishable_…` key, which is not a JWT. In the function's settings, turn **off** "Enforce JWT verification" (or deploy with `--no-verify-jwt`).
-5. **Test**: Stock page → "生成清货建议". Tips without the "AI 未连接" warning mean ILMU answered.
+5. **Test**: Stock page → "Get tips + WhatsApp promo". Tips without the "AI not connected" warning mean ILMU answered.
 
 ## Notes
 - Only two fixed tasks are accepted (`receipt`, `clearance`); the prompts live on the server, so the function can't be used as a general chatbot.
