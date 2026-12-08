@@ -7,9 +7,11 @@ Built by team **CtrlAltBina** for **ILMUcode: Jom Bina** (YTL AI Labs).
 | | |
 |---|---|
 | 🔗 **Live app** | https://suetyee0906.github.io/durian-ledger/ |
-| 🎬 **2-min demo video** | ⚠️ TODO: add link |
-| 👤 **Who it's for** | ⚠️ TODO: one line, e.g. "Mr. X, who runs a durian stall in ___ with N staff" |
-| ✅ **Proof they used it** | ⚠️ TODO: photo/screenshot + quote + real numbers (see below) |
+| 🎬 **2-min demo video** | https://youtu.be/phivuAXv8ZA |
+| 👤 **Who it's for** | A real durian stall in Malaysia: the boss, accountant, manager and counter staff |
+| ✅ **Proof they used it** | The stall's staff using it at the counter (photo below, and in the video at 0:11–0:26) |
+
+<p align="center"><img width="415" alt="The stall's staff using Durian Ledger at the counter" src="https://github.com/user-attachments/assets/8f840acc-1569-4b70-b91b-73e6393ce2be" /></p>
 
 > **Judges, quickest way in:** open the live app → tap **老板 Boss** → PIN `8888`. Everything is unlocked.
 
@@ -48,11 +50,11 @@ The stall ran entirely on **WhatsApp hand-typing and memory**:
 
 | Feature | Where | What ILMU does |
 |---|---|---|
-| **Snap a bill** | Expenses page | Reads a receipt photo (TNB, Petronas, packaging…) → amount, category, merchant, date. Saved under the receipt's own date. |
-| **Snap a grower slip** | Weigh page | Reads a handwritten/printed purchase slip → grower, variety, grade, kg, price → straight into the live receipt |
+| **Snap a bill** | Expenses page | Reads a receipt photo (TNB, Petronas, packaging…) → amount, category, merchant, date. Saved under the receipt's own date; every field stays editable. |
+| **Snap a grower slip** | Weigh page | Reads a handwritten/printed purchase slip → grower, variety, grade, kg, price → straight into the live receipt. Tap ✎ on any line to correct variety, grade, kg or price. |
 | **Clearance advice** | Stock page | For batches 2+ days old: a realistic discounted price per batch (one tap to apply + notify staff) and a WhatsApp promo message for regulars |
 
-- **The human stays in charge**: AI only fills the form and shows what it read with a confidence level. Nothing is saved until the user taps Save.
+- **The human stays in charge**: AI only fills the form and shows what it read with a confidence level. Every line can be edited, and nothing is saved until the user taps Save.
 - **The demo can't break**: if AI is unreachable, clearance advice falls back to rule-based tips (older = bigger discount).
 - **Data stays in Malaysia**: inference runs on ILMU's Malaysian infrastructure.
 - **Key stays secret**: the browser calls a Supabase Edge Function ([`supabase/functions/ai/index.ts`](./supabase/functions/ai/index.ts)) that holds the ILMU key, builds the prompt and returns clean JSON. It picks the first ILMU model the plan allows (currently `nemo-super`), uses JSON mode at temperature 0, and clamps suggested prices to 65–98% of the current price.
@@ -74,13 +76,17 @@ Demo staff: **Ah Boy** `1234` (monthly) · **Ali** `2345` (daily) · **Xiao Ming
 
 ---
 
-## 🎬 2-minute demo script
+## 🎬 What the demo video shows
 
-1. **Weigh (Boss)**: pick grower + MSW · A, key in 4.2 kg → **📸 拍园主单**: snap a slip and the lines fill themselves → generate e-receipt → send to WhatsApp
-2. **Stock**: see kg per grade and how old each batch is → **✨ AI 清货建议**: ILMU suggests prices + a promo → tap **卖价改成 RM__**
-3. **Staff phone**: banner "今日卖价已更新" → sales calculator → 4.2 kg MSW A, 带客·要Chop, TNG + photo proof → submit
-4. **Boss**: sale shows in 流水 tagged with the staff name; **📸 拍收据** on a petrol receipt → Expenses filled in
-5. **Ledger**: net profit = sales − cost − expenses − Chop; unpaid grower slips; daily closing report copied to WhatsApp
+0. **Real use at the stall**: the stall's own staff trying the app on the counter iPad
+1. **Roles**: each role logs in with its own PIN (Boss `8888`)
+2. **Weigh + AI**: **Snap grower slip** → ILMU fills in 4 lines → tap ✎ to correct a weight → generate e-receipt → WhatsApp
+3. **Stock + AI**: batch ages flagged → **Get tips + WhatsApp promo** → ILMU suggests a price per old batch → **Set price to RM__** → promo for regulars
+4. **Staff phone**: "Prices updated today" banner → sales calculator (selling prices only) → Guided · Chop → clock in, own payslip only
+5. **Expenses + AI**: **Snap receipt** → amount, category and date filled in → saved under the receipt's date
+6. **Ledger**: net profit = sales − cost − expenses − Chop; unpaid growers and Chop reminders
+
+The AI results in the video are real ILMU responses from the deployed Edge Function; the stall figures are demo data.
 
 ---
 
@@ -116,7 +122,7 @@ Demo staff: **Ah Boy** `1234` (monthly) · **Ali** `2345` (daily) · **Xiao Ming
    ```
    (Without the GRANT the app shows "Offline".)
 3. Put your project URL and publishable key in `SB_URL` / `SB_KEY` at the top of the script in `index.html`
-4. **AI**: deploy `supabase/functions/ai/index.ts` as an Edge Function named `ai` and add the `ILMU_API_KEY` secret. Full steps in [`AI-SETUP.md`](./AI-SETUP.md)
+4. **AI**: deploy `supabase/functions/ai/index.ts` as an Edge Function named `ai` and add the `ILMU_API_KEY` secret. Full steps in [`AI.md`](./AI.md)
 5. Deploy `index.html` to any static host
 
 Without Supabase the app still works offline on one phone; without the Edge Function everything works except the ✨ AI buttons (clearance advice falls back to rule-based tips).
@@ -130,11 +136,11 @@ Without Supabase the app still works offline on one phone; without the Edge Func
 
 ## 👥 Team CtrlAltBina
 
-
 | Member | GitHub |
 |---|---|
-| Tan Suet Yee | [@SuetYee0906](https://github.com/SuetYee0906) |
-| Sylvester Ong Li De|[@sylbest]([https://github.com/sylbest) |
-| Tai Cheng Zheng | [@zacktai8653]([https://github.com/zacktai8653]) |
-| Kang Xuan Xin|[@xinxn2339]([https://github.com/xinxn2339) |
+| Tan Suet Yee (team lead) | [@SuetYee0906](https://github.com/SuetYee0906) |
+| Sylvester Ong Li De | [@sylbest](https://github.com/sylbest) |
+| Tai Cheng Zheng | [@zacktai8653](https://github.com/zacktai8653) |
+| Kang Xuan Xin | [@xinxn2339](https://github.com/xinxn2339) |
+
 Built 1–7 Dec 2026 for **ILMUcode: Jom Bina** · YTL AI Labs · Malaysia
